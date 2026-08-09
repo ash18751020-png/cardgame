@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>카오스 배틀 - 병맛 카드 대전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #17131f;
+    --bg2: #201a2c;
+    --card-bg: #2a2238;
+    --card-border: #46395c;
+    --primary: #ff5b3f;
+    --primary-dark: #c93f28;
+    --heal: #3ddc97;
+    --absurd: #ffd23f;
+    --text: #f5f0e8;
+    --text-dim: #b8aec4;
+    --danger: #ff3860;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0; height:100%;}
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,91,63,0.12), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(61,220,151,0.10), transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Gothic A1', sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .display{font-family:'Black Han Sans', sans-serif; letter-spacing:0.5px;}
+  #app{max-width:760px; margin:0 auto; padding:20px 16px 60px; min-height:100vh;}
+
+  /* ---------- HOME ---------- */
+  .hero{ text-align:center; padding:34px 0 18px; }
+  .hero h1{
+    font-size:52px; margin:0; line-height:1;
+    color:var(--absurd);
+    text-shadow: 4px 4px 0 var(--primary-dark), 8px 8px 0 rgba(0,0,0,0.35);
+    transform: rotate(-2deg);
+  }
+  .hero p{ color:var(--text-dim); margin-top:14px; font-size:15px;}
+  .panel{
+    background:var(--bg2);
+    border:2px solid var(--card-border);
+    border-radius:18px;
+    padding:22px;
+    margin-top:18px;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.25);
+  }
+  .panel h2{ font-size:19px; margin:0 0 14px; }
+  input[type=text]{
+    width:100%; padding:14px 16px; border-radius:12px; border:2px solid var(--card-border);
+    background:#120e1a; color:var(--text); font-size:16px; font-family:inherit;
+    outline:none;
+  }
+  input[type=text]:focus{ border-color:var(--absurd); }
+  .row{ display:flex; gap:10px; margin-top:10px; }
+  .row input{flex:1;}
+  button{
+    font-family:'Gothic A1', sans-serif; font-weight:700; cursor:pointer;
+    border:none; border-radius:12px; padding:14px 18px; font-size:15px;
+    background:var(--primary); color:#1a1116;
+    box-shadow: 0 5px 0 var(--primary-dark);
+    transition: transform 0.06s;
+  }
+  button:active{ transform: translateY(4px); box-shadow:0 1px 0 var(--primary-dark); }
+  button.secondary{ background:var(--card-border); color:var(--text); box-shadow:0 5px 0 #241d31; }
+  button.ok{ background:var(--heal); box-shadow:0 5px 0 #1f8f65; color:#0d2318;}
+  button:disabled{ opacity:0.4; cursor:default; box-shadow:none; transform:none; }
+  button.full{ width:100%; }
+  .mt{ margin-top:14px; }
+  .hint{ font-size:12.5px; color:var(--text-dim); margin-top:10px; line-height:1.5; }
+  .err{ color:var(--danger); font-size:13.5px; margin-top:8px; min-height:16px; }
+
+  /* ---------- LOBBY ---------- */
+  .room-code{
+    display:inline-block; background:#120e1a; border:2px dashed var(--absurd);
+    color:var(--absurd); padding:8px 18px; border-radius:12px; font-size:26px;
+    letter-spacing:4px; font-family:'Black Han Sans'; margin:6px 0 2px;
+  }
+  .plist{ list-style:none; padding:0; margin:14px 0 0; }
+  .plist li{
+    display:flex; align-items:center; justify-content:space-between;
+    background:#120e1a; border:2px solid var(--card-border); border-radius:12px;
+    padding:12px 14px; margin-bottom:8px; font-size:15px;
+  }
+  .badge{ font-size:11px; padding:3px 9px; border-radius:20px; font-weight:700; }
+  .badge.ready{ background:var(--heal); color:#0d2318; }
+  .badge.wait{ background:var(--card-border); color:var(--text-dim); }
+  .badge.host{ background:var(--absurd); color:#3a2b00; margin-right:6px;}
+
+  /* ---------- GAME ---------- */
+  .turn-banner{
+    text-align:center; background:linear-gradient(90deg, var(--primary-dark), var(--primary));
+    border-radius:14px; padding:10px; font-size:15px; font-weight:700; margin-bottom:14px;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+  }
+  .field{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+  .pcard{
+    flex:1 1 140px; background:var(--bg2); border:2px solid var(--card-border); border-radius:14px;
+    padding:12px; position:relative; overflow:hidden;
+  }
+  .pcard.dead{ opacity:0.35; filter:grayscale(1); }
+  .pcard.me{ border-color:var(--absurd); }
+  .pcard .name{ font-weight:700; font-size:14px; display:flex; align-items:center; gap:6px;}
+  .pcard .hpbar{ height:12px; background:#120e1a; border-radius:8px; margin-top:8px; overflow:hidden; border:1px solid var(--card-border);}
+  .pcard .hpfill{ height:100%; background:linear-gradient(90deg,#ff5b3f,#ffd23f); transition: width 0.4s; }
+  .pcard .hptext{ font-size:11px; color:var(--text-dim); margin-top:4px; }
+  .status-tag{ display:inline-block; font-size:10px; background:#3a2f4d; color:var(--absurd); border-radius:6px; padding:2px 6px; margin-top:6px; margin-right:4px;}
+
+  .log{
+    background:#100c17; border:2px solid var(--card-border); border-radius:12px; padding:10px 12px;
+    height:110px; overflow-y:auto; font-size:12.5px; color:var(--text-dim); margin-bottom:14px;
+  }
+  .log div{ margin-bottom:4px; }
+  .log .me-log{ color:var(--absurd); }
+
+  .hand{ display:grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap:10px; }
+  .card{
+    background: var(--card-bg); border:2px solid var(--card-border); border-radius:14px;
+    padding:12px 10px; text-align:center; cursor:pointer; transition: transform 0.12s, border-color 0.12s;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+  }
+  .card:hover{ transform: translateY(-4px); border-color:var(--absurd); }
+  .card.disabled{ opacity:0.35; cursor:default; pointer-events:none; }
+  .card .emoji{ font-size:30px; }
+  .card .cname{ font-weight:700; font-size:13px; }
+  .card .ctype{ font-size:9.5px; padding:2px 8px; border-radius:20px; font-weight:700; }
+  .card .ctype.normal{ background:#3a4a56; color:#9fd8f0;}
+  .card .ctype.absurd{ background:#4a3a1a; color:var(--absurd);}
+  .card .cdesc{ font-size:10.5px; color:var(--text-dim); line-height:1.35; min-height:26px;}
+  .card.rare{ border-color:var(--danger); box-shadow:0 0 10px rgba(255,56,96,0.5); animation:pulseRare 1.3s infinite; }
+  @keyframes pulseRare{ 0%,100%{ box-shadow:0 0 8px rgba(255,56,96,0.35);} 50%{ box-shadow:0 0 18px rgba(255,56,96,0.85);} }
+  .card.install{ border-color:var(--heal); }
+  .card.instant{ border-color:#a855f7; box-shadow:0 0 8px rgba(168,85,247,0.4); }
+  .reaction-lock{ text-align:center; background:linear-gradient(90deg,#7a2ea8,#c93f28); border-radius:14px; padding:10px; font-size:14px; font-weight:700; margin-bottom:14px; box-shadow:0 4px 0 rgba(0,0,0,0.3); }
+  .install-note{ font-size:12px; color:var(--text-dim); background:#100c17; border:2px solid var(--card-border); border-radius:12px; padding:8px 12px; margin-bottom:12px; }
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,7,15,0.85); display:flex; align-items:center;
+    justify-content:center; z-index:50; padding:20px;
+  }
+  .modal{
+    background:var(--bg2); border:2px solid var(--absurd); border-radius:18px; padding:22px; max-width:420px; width:100%;
+  }
+  .target-btn{
+    display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left;
+    background:#120e1a; border:2px solid var(--card-border); color:var(--text); margin-bottom:8px;
+    box-shadow:none; padding:12px 14px;
+  }
+  .target-btn:hover{ border-color:var(--primary); }
+
+  .waiting-note{ text-align:center; color:var(--text-dim); font-size:13.5px; padding:16px 0;}
+  .end-banner{ text-align:center; padding:30px 0; }
+  .end-banner h2{ font-size:34px; color:var(--absurd); margin:0 0 8px; }
+  .footer-note{ text-align:center; font-size:11px; color:#584d6b; margin-top:30px; }
+  ::-webkit-scrollbar{ width:6px; }
+  ::-webkit-scrollbar-thumb{ background:var(--card-border); border-radius:4px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+/* =========================================================
+   카오스 배틀 — 온라인 턴제 병맛 카드 배틀
+   PeerJS(WebRTC) 기반 P2P 동기화 — 호스트가 게임 상태를 들고
+   있고, 클라이언트는 액션을 보내면 호스트가 처리 후 전원에게
+   방송(broadcast)한다. 서버/저장소 없이 브라우저끼리 직접 연결.
+   ========================================================= */
+
+// ---------- 유틸 ----------
+function genId(){ return Math.random().toString(36).slice(2,10); }
+function genRoomCode(){
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s=""; for(let i=0;i<4;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function rand(n){ return Math.floor(Math.random()*n); }
+function pick(arr){ return arr[rand(arr.length)]; }
+function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
+const PEER_PREFIX = "chaosbattle25-";
+
+// ---------- 카드 정의 ----------
+const CARDS = {
+  attack_basic:  {name:"표준 공격", emoji:"⚔️", type:"normal", desc:"적 하나에게 15 데미지", reactable:true, target:"enemy"},
+  double_attack: {name:"연속 잽", emoji:"🥊", type:"normal", desc:"적 하나에게 8 데미지 2회", reactable:true, target:"enemy"},
+  heal_basic:    {name:"회복 물약", emoji:"💊", type:"normal", desc:"자신 체력 12 회복", target:"self"},
+  defend:        {name:"방어 자세", emoji:"🛡️", type:"normal", desc:"다음 받는 피해 절반", target:"self"},
+
+  fierce_strike: {name:"강습", emoji:"🗡️", type:"normal", desc:"적 하나에게 20 데미지", reactable:true, target:"enemy"},
+  precise_shot:  {name:"정밀 사격", emoji:"🎯", type:"normal", desc:"적에게 12 데미지, 상대 방어 무시", reactable:true, target:"enemy"},
+  big_heal:      {name:"대형 회복", emoji:"🧪", type:"normal", desc:"자신 체력 25 회복", target:"self"},
+  full_guard:    {name:"철벽 방어", emoji:"🧱", type:"normal", desc:"다음 받는 피해 완전 무효화", target:"self"},
+  triple_slash:  {name:"삼단 베기", emoji:"🔱", type:"normal", desc:"적에게 6 데미지 3회", reactable:true, target:"enemy"},
+  crit_stab:     {name:"급소 찌르기", emoji:"🔪", type:"normal", desc:"적에게 22 데미지", reactable:true, target:"enemy"},
+  bandage:       {name:"붕대 감기", emoji:"🩹", type:"normal", desc:"자신 8 회복 + 다음 받는 피해 절반", target:"self"},
+  power_smash:   {name:"파워 스매시", emoji:"🔨", type:"normal", desc:"적에게 28 데미지", reactable:true, target:"enemy"},
+
+  potato_100:    {name:"고구마 100개", emoji:"🍠", type:"absurd", desc:"적 하나가 체해서 다음 턴 스킵", target:"enemy"},
+  bbq_party:     {name:"삼겹살 회식", emoji:"🥓", type:"absurd", desc:"최대체력 +10, 체력 15 회복", target:"self"},
+  conservation:  {name:"총량보존의 법칙", emoji:"⚖️", type:"absurd", desc:"나와 적의 체력 합을 반으로 나눔", target:"enemy"},
+  yabawi:        {name:"야바위", emoji:"🎩", type:"absurd", desc:"적과 체력을 맞바꾼다", target:"enemy"},
+  copy_machine:  {name:"복사기", emoji:"🖨️", type:"absurd", desc:"직전에 낸 카드 효과를 복사", target:"none"},
+  fart_bomb:     {name:"방귀 폭탄", emoji:"💨", type:"absurd", desc:"나를 제외한 전원 5 데미지", target:"all_others"},
+  lotto:         {name:"복권 당첨", emoji:"🎰", type:"absurd", desc:"1~30 랜덤 회복", target:"self"},
+  curse_doll:    {name:"저주 인형", emoji:"🪆", type:"absurd", desc:"적에게 1~30 랜덤 데미지", reactable:true, target:"enemy"},
+  infinite_power:{name:"무한동력", emoji:"🔋", type:"absurd", desc:"카드 2장 추가로 뽑기", target:"self"},
+  time_loop:     {name:"타임루프", emoji:"🔁", type:"absurd", desc:"이번 턴이 끝나도 내가 또 턴을 가짐", target:"self"},
+  lucky_letter:  {name:"행운의 편지", emoji:"💌", type:"absurd", desc:"적: 다음 자기 공격 카드 피해 2배 저주", target:"enemy"},
+  bomb_pass:     {name:"폭탄 돌리기", emoji:"💣", type:"absurd", desc:"생존자 중 무작위 1인 20 데미지 (나 포함)", target:"random_alive"},
+  mirror:        {name:"거울 반사", emoji:"🪞", type:"absurd", desc:"다음 받는 공격 데미지를 공격자에게 반사", target:"self"},
+  chicken:       {name:"치킨 배달", emoji:"🍗", type:"absurd", desc:"나 20 회복, 무작위 1인 5 회복", target:"self"},
+  banana_peel:   {name:"바나나 껍질", emoji:"🍌", type:"absurd", desc:"적 하나가 미끄러져 다음 턴 스킵", target:"enemy"},
+  group_photo:   {name:"단체사진", emoji:"📸", type:"absurd", desc:"생존자 전원 5 회복 (나도 포함)", target:"all_alive"},
+  reverse_card:  {name:"카드 뒤집기", emoji:"🔃", type:"absurd", desc:"무작위 생존자 두 명의 체력을 맞바꿈", target:"none"},
+  golden_time:   {name:"황금시간", emoji:"⏳", type:"absurd", desc:"체력 30 미만이면 30 회복, 아니면 5 회복", target:"self"},
+
+  zombie_bite:   {name:"좀비 물림", emoji:"🧟", type:"absurd", desc:"적에게 10 데미지, 그만큼 나도 흡혈 회복", reactable:true, target:"enemy"},
+  ice_tag:       {name:"얼음땡", emoji:"🧊", type:"absurd", desc:"적을 얼려서 다음 카드를 완전 무효화", target:"enemy"},
+  vanish:        {name:"홀연히 사라짐", emoji:"🌫️", type:"absurd", desc:"다음에 받는 공격 완전 회피", target:"self"},
+  hand_reset:    {name:"손패 리셋", emoji:"🔄", type:"absurd", desc:"내 손패를 전부 새 카드로 교체", target:"self"},
+  noodle_swap:   {name:"냉면 반반", emoji:"🍜", type:"absurd", desc:"적과 최대체력을 맞바꾼다", target:"enemy"},
+  blackout:      {name:"정전", emoji:"⚡", type:"absurd", desc:"모든 플레이어의 상태효과를 전부 제거", target:"none"},
+  rain_shower:   {name:"소나기", emoji:"🌧️", type:"absurd", desc:"생존자 전원 각각 1~10 랜덤 데미지 (나 포함)", target:"all_alive"},
+  lucky_box:     {name:"랜덤박스", emoji:"📦", type:"absurd", desc:"50% 확률로 20 회복, 50% 확률로 10 자해", target:"self"},
+  dark_contract: {name:"흑마법 계약", emoji:"😈", type:"absurd", desc:"나 10 데미지, 적 30 데미지", target:"enemy"},
+  escape_room_fail:{name:"방탈출 실패", emoji:"🚪", type:"absurd", desc:"내 다음 턴 스킵, 대신 카드 3장 드로우", target:"self"},
+  growth_potion: {name:"성장 촉진제", emoji:"🌱", type:"absurd", desc:"최대체력 +20 (회복은 없음)", target:"self"},
+  steal_card:    {name:"소매치기", emoji:"🥷", type:"absurd", desc:"적의 카드 한 장을 훔쳐온다", target:"enemy"},
+  prayer:        {name:"기도발", emoji:"🙏", type:"absurd", desc:"30% 확률로 25 회복, 실패하면 아무 일도 없음", target:"self"},
+  roulette:      {name:"도시전설 룰렛", emoji:"🎡", type:"absurd", desc:"적 공격/자힐/체력교환 중 랜덤 발동", target:"enemy"},
+  domino:        {name:"도미노 데미지", emoji:"🁣", type:"absurd", desc:"나 외 전원 6 데미지, 한 명이라도 쓰러지면 나 15 회복", target:"all_others"},
+  risky_strike:  {name:"리스크 공격", emoji:"🎲", type:"absurd", desc:"적에게 25 데미지, 대신 나도 반동 5 데미지", reactable:true, target:"enemy"},
+  fortune_cookie:{name:"포춘쿠키", emoji:"🥠", type:"absurd", desc:"3 회복 + 알 수 없는 운세 한 줄", target:"self"},
+
+  teleport_flee: {name:"텔레포트 도주", emoji:"🌀", type:"absurd", desc:"자신 15 회복 + 다음 받는 공격 완전 회피", target:"self"},
+  feast:         {name:"급식 대란", emoji:"🍱", type:"absurd", desc:"생존자 전원 각각 1~8 랜덤 회복 (나 포함)", target:"all_alive"},
+  detention_run: {name:"얼차려", emoji:"🏃", type:"absurd", desc:"적에게 1 데미지, 대신 카드 3장 드로우", target:"enemy"},
+  mystery_delivery:{name:"미스터리 택배", emoji:"📮", type:"absurd", desc:"적에게 발송: 50% 15 데미지 / 50% 15 회복", target:"enemy"},
+  shoe_throw:    {name:"신발 던지기", emoji:"👟", type:"absurd", desc:"적에게 8 데미지, 자신 3 회복", reactable:true, target:"enemy"},
+  pizza_order:   {name:"피자 주문", emoji:"🍕", type:"absurd", desc:"자신 12 회복, 무작위 생존자 1인 6 회복", target:"self"},
+  overtime_pay:  {name:"야근 수당", emoji:"💰", type:"absurd", desc:"최대체력 -10, 대신 즉시 20 회복", target:"self"},
+  juggling_fail: {name:"저글링 실수", emoji:"🤹", type:"absurd", desc:"무작위 생존자 2인에게 각각 5 데미지 (나 포함 가능)", target:"random_alive"},
+  coin_toss:     {name:"동전 던지기", emoji:"🪙", type:"absurd", desc:"무작위 생존자 1인에게 50% 15회복 / 50% 15데미지", target:"random_alive"},
+  loan_payback:  {name:"대출 상환", emoji:"💳", type:"absurd", desc:"자신 30 회복, 대신 내 다음 카드 무효화", target:"self"},
+  quick_snack:   {name:"칼로리 충전", emoji:"🍩", type:"absurd", desc:"자신 6 회복", target:"self"},
+  weaken_curse:  {name:"기력 저하", emoji:"🫠", type:"absurd", desc:"적의 다음 공격 카드 피해를 절반으로 저주", target:"enemy"},
+
+  // ---- 초희귀 카오스 카드 (극악의 확률) ----
+  atomic_bomb:   {name:"원자폭탄", emoji:"☢️", type:"absurd", rare:true, desc:"적에게 80 데미지(모든 방어 무시) + 나머지 전원 15 데미지", target:"enemy"},
+  isekai_truck:  {name:"이세계 트럭", emoji:"🚛", type:"absurd", rare:true, desc:"적 하나를 즉시 이세계로 보내버린다 (즉사)", target:"enemy"},
+  fate_wheel:    {name:"운명의 수레바퀴", emoji:"🎡", type:"absurd", rare:true, desc:"생존자 전원의 체력을 완전히 무작위로 뒤섞는다", target:"none"},
+
+  // ---- 설치형 카드 (설치 후 N턴 뒤 자동 발동) ----
+  time_bomb_install: {name:"시한폭탄 설치", emoji:"⏰", type:"absurd", desc:"적에게 설치, 2턴 뒤 30 데미지 자동 발동", target:"enemy", install:2, installEffect:{type:"dmg", amount:30}},
+  heal_capsule_install: {name:"회복 캡슐 설치", emoji:"🩺", type:"absurd", desc:"설치 후 2턴 뒤 자신 25 회복 자동 발동", target:"self", install:2, installEffect:{type:"heal", amount:25}},
+  poison_trap_install: {name:"독가스 트랩 설치", emoji:"☠️", type:"absurd", desc:"적에게 설치, 3턴 뒤 20 데미지 자동 발동(방어 절반 무시)", target:"enemy", install:3, installEffect:{type:"dmg", amount:20, pierce:true}},
+
+  // ---- 콤보 카드 (동시 발동) ----
+  two_birds:     {name:"일석이조", emoji:"🐦", type:"normal", desc:"적에게 16 데미지 + 자신 8 회복 동시 발동", reactable:true, target:"enemy"},
+  risk_reward:   {name:"이판사판", emoji:"🎯", type:"normal", desc:"적에게 10 데미지 + 자신 15 회복 동시 발동", reactable:true, target:"enemy"},
+
+  // ---- 선택 카드 (둘 중 하나 선택) ----
+  all_purpose:   {name:"만능 카드", emoji:"🃏", type:"normal", reactable:true, desc:"회복 14 또는 공격 20 중 하나를 선택", target:"choice",
+    choices:[ {id:"heal", label:"💊 회복 14", kind:"heal", amount:14}, {id:"attack", label:"⚔️ 공격 20", kind:"attack", amount:20} ]},
+  decisive_moment:{name:"결단의 순간", emoji:"⚖️", type:"normal", reactable:true, desc:"방어 태세 또는 공격 12 중 하나를 선택", target:"choice",
+    choices:[ {id:"defend", label:"🛡️ 방어 태세", kind:"defend", amount:0}, {id:"attack", label:"⚔️ 공격 12", kind:"attack", amount:12} ]},
+
+  // ---- 즉시반응 카드 (내 턴이 아니어도 공격받는 순간 즉시 사용 가능) ----
+  instant_guard:  {name:"긴급 방어", emoji:"⚡🛡️", type:"normal", instant:true, reaction:"guard", desc:"공격받는 순간 즉시 사용 - 이번 공격을 완전히 무효화", target:"none"},
+  instant_reflect:{name:"즉시 반사", emoji:"⚡🪞", type:"normal", instant:true, reaction:"reflect", desc:"공격받는 순간 즉시 사용 - 피해를 공격자에게 그대로 반사", target:"none"},
+  instant_counter_heal:{name:"즉시 회복", emoji:"⚡💊", type:"absurd", instant:true, reaction:"counter_heal", desc:"공격받는 순간 즉시 사용 - 받은 피해만큼 그 자리에서 회복", target:"none"},
+
+
+  // ---- 대량 생성 카드 (범용 엔진 기반) ----
+  gc001: {name:"주사위 무모한 돌격", emoji:"🎲", type:"normal", reactable:true, desc:"적에게 19 데미지, 반동으로 나도 4 데미지", target:"enemy", gen:{type:"dmg_recoil", amount:19, recoil:4}},
+  gc002: {name:"자물쇠 일격", emoji:"🔒", type:"absurd", reactable:true, desc:"적에게 30 데미지", target:"enemy", gen:{type:"dmg", amount:30}},
+  gc003: {name:"만두 보급", emoji:"🥟", type:"absurd", desc:"자신 체력 10 회복", target:"self", gen:{type:"heal", amount:10}},
+  gc004: {name:"연 치유", emoji:"🪁", type:"normal", desc:"자신 체력 22 회복", target:"self", gen:{type:"heal", amount:22}},
+  gc005: {name:"주사위 충전", emoji:"🎲", type:"absurd", desc:"자신 체력 6 회복", target:"self", gen:{type:"heal", amount:6}},
+  gc006: {name:"양말 방어막", emoji:"🧦", type:"normal", desc:"다음 받는 피해 절반", target:"self", gen:{type:"self_shield_half"}},
+  gc007: {name:"야근 행운", emoji:"💼", type:"absurd", desc:"자신 체력 2~30 랜덤 회복", target:"self", gen:{type:"random_heal", min:2, max:30}},
+  gc008: {name:"청소기 랜덤 테러", emoji:"🧽", type:"normal", desc:"적에게 4~27 랜덤 데미지", target:"enemy", gen:{type:"random_dmg", min:4, max:27}},
+  gc009: {name:"초코파이 대소동", emoji:"🍫", type:"absurd", desc:"나를 제외한 생존자 전원 8 데미지", target:"all_others", gen:{type:"aoe_dmg_others", amount:8}},
+  gc010: {name:"시험지 가드", emoji:"📄", type:"normal", desc:"다음 받는 피해 절반", target:"self", gen:{type:"self_shield_half"}},
+  gc011: {name:"순대 일격", emoji:"🌭", type:"absurd", reactable:true, desc:"적에게 14 데미지", target:"enemy", gen:{type:"dmg", amount:14}},
+  gc012: {name:"반차 나눔", emoji:"📆", type:"normal", desc:"생존자 전원 7 회복 (나 포함)", target:"all_alive", gen:{type:"aoe_heal_all", amount:7}},
+  gc013: {name:"떡볶이 추가 카드", emoji:"🍥", type:"normal", desc:"카드 1장 추가로 뽑기", target:"self", gen:{type:"draw_extra", amount:1}},
+  gc014: {name:"떡볶이 폭주", emoji:"🍥", type:"normal", desc:"적에게 2~21 랜덤 데미지", target:"enemy", gen:{type:"random_dmg", min:2, max:21}},
+  gc015: {name:"시소 철벽", emoji:"⚖️", type:"absurd", desc:"다음 받는 피해 완전 무효화", target:"self", gen:{type:"self_shield_full"}},
+  gc016: {name:"헤어드라이어 폭격", emoji:"💨", type:"normal", reactable:true, desc:"적에게 6 데미지", target:"enemy", gen:{type:"dmg", amount:6}},
+  gc017: {name:"딸기 습격", emoji:"🍓", type:"normal", reactable:true, desc:"적에게 20 데미지", target:"enemy", gen:{type:"dmg", amount:20}},
+  gc018: {name:"킥보드 강타", emoji:"🛴", type:"normal", reactable:true, desc:"적에게 17 데미지", target:"enemy", gen:{type:"dmg", amount:17}},
+  gc019: {name:"시험지 철벽", emoji:"📄", type:"absurd", desc:"다음 받는 피해 완전 무효화", target:"self", gen:{type:"self_shield_full"}},
+  gc020: {name:"강아지 깜짝 선물", emoji:"🐶", type:"absurd", desc:"적에게 발송: 50% 15 데미지 / 50% 15 회복", target:"enemy", gen:{type:"coin_target", amount:15}},
+  gc021: {name:"탕후루 충전", emoji:"🍡", type:"absurd", desc:"자신 체력 11 회복", target:"self", gen:{type:"heal", amount:11}},
+  gc022: {name:"주사위 난입", emoji:"🎲", type:"absurd", desc:"나를 제외한 생존자 전원 8 데미지", target:"all_others", gen:{type:"aoe_dmg_others", amount:8}},
+  gc023: {name:"출근길 충전", emoji:"🚇", type:"absurd", desc:"자신 체력 9 회복", target:"self", gen:{type:"heal", amount:9}},
+  gc024: {name:"순대 돌진", emoji:"🌭", type:"absurd", reactable:true, desc:"적에게 10 데미지", target:"enemy", gen:{type:"dmg", amount:10}},
+  gc025: {name:"두더지 강타", emoji:"🦔", type:"absurd", reactable:true, desc:"적에게 6 데미지", target:"enemy", gen:{type:"dmg", amount:6}},
+  gc026: {name:"자석 잠적", emoji:"🧲", type:"absurd", desc:"다음 받는 공격 완전 회피", target:"self", gen:{type:"self_dodge"}},
+  gc027: {name:"풍선 필살기", emoji:"🎈", type:"absurd", reactable:true, desc:"적에게 28 데미지, 반동으로 나도 6 데미지", target:"enemy", gen:{type:"dmg_recoil", amount:28, recoil:6}},
+  gc028: {name:"악어 충전", emoji:"🐊", type:"normal", desc:"자신 체력 25 회복", target:"self", gen:{type:"heal", amount:25}},
+  gc029: {name:"문어 강타", emoji:"🐙", type:"absurd", reactable:true, desc:"적에게 21 데미지", target:"enemy", gen:{type:"dmg", amount:21}},
+  gc030: {name:"전구 치유", emoji:"💡", type:"normal", desc:"자신 체력 14 회복", target:"self", gen:{type:"heal", amount:14}},
+  gc031: {name:"팝콘 폭발", emoji:"🍿", type:"absurd", desc:"나를 제외한 생존자 전원 8 데미지", target:"all_others", gen:{type:"aoe_dmg_others", amount:8}},
+  gc032: {name:"주사위 파티", emoji:"🎲", type:"absurd", desc:"생존자 전원 8 회복 (나 포함)", target:"all_alive", gen:{type:"aoe_heal_all", amount:8}},
+  gc033: {name:"코알라 충전", emoji:"🐨", type:"absurd", desc:"자신 체력 25 회복", target:"self", gen:{type:"heal", amount:25}},
+  gc034: {name:"팽이 힐링", emoji:"🌀", type:"absurd", desc:"자신 체력 11 회복", target:"self", gen:{type:"heal", amount:11}},
+  gc035: {name:"참새 돌진", emoji:"🐤", type:"normal", reactable:true, desc:"적에게 10 데미지", target:"enemy", gen:{type:"dmg", amount:10}},
+  gc036: {name:"양말 도박", emoji:"🧦", type:"absurd", desc:"50% 확률로 17 회복, 50% 확률로 17 자해", target:"self", gen:{type:"coin_self", amount:17}},
+  gc037: {name:"배터리 강타", emoji:"🔋", type:"absurd", reactable:true, desc:"적에게 26 데미지", target:"enemy", gen:{type:"dmg", amount:26}},
+  gc038: {name:"반차 치유", emoji:"📆", type:"absurd", desc:"자신 체력 7 회복", target:"self", gen:{type:"heal", amount:7}},
+  gc039: {name:"치약 파티", emoji:"🪥", type:"absurd", desc:"생존자 전원 10 회복 (나 포함)", target:"all_alive", gen:{type:"aoe_heal_all", amount:10}},
+  gc040: {name:"톱니바퀴 돌진", emoji:"⚙️", type:"absurd", reactable:true, desc:"적에게 10 데미지", target:"enemy", gen:{type:"dmg", amount:10}},
+  gc041: {name:"자물쇠 돌진", emoji:"🔒", type:"absurd", reactable:true, desc:"적에게 6 데미지", target:"enemy", gen:{type:"dmg", amount:6}},
+  gc042: {name:"고무장갑 돌진", emoji:"🧤", type:"absurd", reactable:true, desc:"적에게 15 데미지", target:"enemy", gen:{type:"dmg", amount:15}},
+  gc043: {name:"불닭 습격", emoji:"🔥", type:"absurd", reactable:true, desc:"적에게 11 데미지", target:"enemy", gen:{type:"dmg", amount:11}},
+  gc044: {name:"탄산음료 돌진", emoji:"🥤", type:"absurd", reactable:true, desc:"적에게 29 데미지", target:"enemy", gen:{type:"dmg", amount:29}},
+  gc045: {name:"킥보드 보급", emoji:"🛴", type:"absurd", desc:"자신 체력 13 회복", target:"self", gen:{type:"heal", amount:13}},
+  gc046: {name:"폭죽 난입", emoji:"🎆", type:"absurd", desc:"나를 제외한 생존자 전원 8 데미지", target:"all_others", gen:{type:"aoe_dmg_others", amount:8}},
+  gc047: {name:"펭귄 돌진", emoji:"🐧", type:"normal", reactable:true, desc:"적에게 9 데미지", target:"enemy", gen:{type:"dmg", amount:9}},
+  gc048: {name:"돋보기 습격", emoji:"🔍", type:"absurd", reactable:true, desc:"적에게 18 데미지", target:"enemy", gen:{type:"dmg", amount:18}},
+  gc049: {name:"폭죽 도박", emoji:"🎆", type:"normal", desc:"50% 확률로 21 회복, 50% 확률로 21 자해", target:"self", gen:{type:"coin_self", amount:21}},
+  gc050: {name:"수박 기습", emoji:"🍉", type:"normal", reactable:true, desc:"적에게 8 데미지, 입힌 만큼 흡혈 회복", target:"enemy", gen:{type:"dmg_lifesteal", amount:8}},
+  gc051: {name:"오리 랜덤 테러", emoji:"🦆", type:"normal", desc:"적에게 5~20 랜덤 데미지", target:"enemy", gen:{type:"random_dmg", min:5, max:20}},
+  gc052: {name:"오리 도박", emoji:"🦆", type:"absurd", desc:"50% 확률로 13 회복, 50% 확률로 13 자해", target:"self", gen:{type:"coin_self", amount:13}},
+  gc053: {name:"파인애플 배급", emoji:"🍍", type:"absurd", desc:"나를 제외한 생존자 전원 7 회복", target:"all_others", gen:{type:"aoe_heal_others", amount:7}},
+  gc054: {name:"선풍기 파티", emoji:"🌀", type:"absurd", desc:"생존자 전원 8 회복 (나 포함)", target:"all_alive", gen:{type:"aoe_heal_all", amount:8}},
+  gc055: {name:"그네 보급", emoji:"🛝", type:"normal", desc:"자신 체력 19 회복", target:"self", gen:{type:"heal", amount:19}},
+  gc056: {name:"팝콘 폭격", emoji:"🍿", type:"absurd", reactable:true, desc:"적에게 16 데미지", target:"enemy", gen:{type:"dmg", amount:16}},
+  gc057: {name:"짤방 철벽", emoji:"🖼️", type:"absurd", desc:"다음 받는 피해 완전 무효화", target:"self", gen:{type:"self_shield_full"}},
+  gc058: {name:"그네 돌진", emoji:"🛝", type:"absurd", reactable:true, desc:"적에게 22 데미지", target:"enemy", gen:{type:"dmg", amount:22}},
+  gc059: {name:"연 강타", emoji:"🪁", type:"normal", reactable:true, desc:"적에게 6 데미지", target:"enemy", gen:{type:"dmg", amount:6}},
+  gc060: {name:"어묵 한계 교환", emoji:"🍢", type:"absurd", desc:"적과 최대체력을 맞바꾼다", target:"enemy", gen:{type:"maxhp_swap"}},
+  gc061: {name:"수박 충전", emoji:"🍉", type:"absurd", desc:"자신 체력 26 회복", target:"self", gen:{type:"heal", amount:26}},
+  gc062: {name:"열쇠 흡수", emoji:"🗝️", type:"normal", reactable:true, desc:"적에게 11 데미지, 입힌 만큼 흡혈 회복", target:"enemy", gen:{type:"dmg_lifesteal", amount:11}},
+  gc063: {name:"선풍기 폭발", emoji:"🌀", type:"absurd", desc:"나를 제외한 생존자 전원 4 데미지", target:"all_others", gen:{type:"aoe_dmg_others", amount:4}},
+  gc064: {name:"연 운명 교차", emoji:"🪁", type:"normal", desc:"적과 체력을 맞바꾼다", target:"enemy", gen:{type:"hp_swap"}},
+  gc065: {name:"야근 도박", emoji:"💼", type:"normal", desc:"50% 확률로 17 회복, 50% 확률로 17 자해", target:"self", gen:{type:"coin_self", amount:17}},
+  gc066: {name:"트럼프카드 운명 교차", emoji:"🂡", type:"absurd", desc:"적과 체력을 맞바꾼다", target:"enemy", gen:{type:"hp_swap"}},
+  gc067: {name:"짤방 강화", emoji:"🖼️", type:"absurd", desc:"최대체력 +23", target:"self", gen:{type:"self_maxhp_buff", amount:23}},
+  gc068: {name:"치약 강타", emoji:"🪥", type:"normal", reactable:true, desc:"적에게 16 데미지", target:"enemy", gen:{type:"dmg", amount:16}},
+  gc069: {name:"두더지 폭격", emoji:"🦔", type:"absurd", reactable:true, desc:"적에게 27 데미지", target:"enemy", gen:{type:"dmg", amount:27}},
+  gc070: {name:"리모컨 습격", emoji:"📺", type:"absurd", reactable:true, desc:"적에게 20 데미지", target:"enemy", gen:{type:"dmg", amount:20}},
+  gc071: {name:"팽이 회피", emoji:"🌀", type:"normal", desc:"다음 받는 공격 완전 회피", target:"self", gen:{type:"self_dodge"}},
+  gc072: {name:"팽이 치유", emoji:"🌀", type:"absurd", desc:"자신 체력 10 회복", target:"self", gen:{type:"heal", amount:10}},
+  gc073: {name:"시험지 연계기", emoji:"📄", type:"absurd", reactable:true, desc:"적에게 6 데미지 + 자신 6 회복 동시 발동", target:"enemy", gen:{type:"dmg_self_heal", amount:6, heal:6}},
+  gc074: {name:"스티커 보급", emoji:"🏷️", type:"absurd", desc:"자신 체력 10 회복", target:"self", gen:{type:"heal", amount:10}},
+  gc075: {name:"퍼즐조각 돌진", emoji:"🧩", type:"absurd", reactable:true, desc:"적에게 16 데미지", target:"enemy", gen:{type:"dmg", amount:16}},
+  gc076: {name:"열쇠 파티", emoji:"🗝️", type:"absurd", desc:"생존자 전원 9 회복 (나 포함)", target:"all_alive", gen:{type:"aoe_heal_all", amount:9}},
+  gc077: {name:"시험지 폭발", emoji:"📄", type:"normal", desc:"나를 제외한 생존자 전원 8 데미지", target:"all_others", gen:{type:"aoe_dmg_others", amount:8}},
+  gc078: {name:"마라탕 힐링", emoji:"🌶️", type:"normal", desc:"자신 체력 8 회복", target:"self", gen:{type:"heal", amount:8}},
+  gc079: {name:"짤방 랜덤 테러", emoji:"🖼️", type:"normal", desc:"적에게 3~21 랜덤 데미지", target:"enemy", gen:{type:"random_dmg", min:3, max:21}},
+  gc080: {name:"떡볶이 기습", emoji:"🍥", type:"absurd", reactable:true, desc:"적에게 16 데미지, 입힌 만큼 흡혈 회복", target:"enemy", gen:{type:"dmg_lifesteal", amount:16}},
+  gc081: {name:"치약 흡수", emoji:"🪥", type:"absurd", reactable:true, desc:"적에게 14 데미지, 입힌 만큼 흡혈 회복", target:"enemy", gen:{type:"dmg_lifesteal", amount:14}},
+  gc082: {name:"여우 미스터리 상자", emoji:"🦊", type:"absurd", desc:"적에게 발송: 50% 22 데미지 / 50% 22 회복", target:"enemy", gen:{type:"coin_target", amount:22}},
+  gc083: {name:"오리 힐링", emoji:"🦆", type:"absurd", desc:"자신 체력 9 회복", target:"self", gen:{type:"heal", amount:9}},
+  gc084: {name:"선풍기 치유", emoji:"🌀", type:"absurd", desc:"자신 체력 13 회복", target:"self", gen:{type:"heal", amount:13}},
+  gc085: {name:"우산 일격", emoji:"☂️", type:"normal", reactable:true, desc:"적에게 28 데미지", target:"enemy", gen:{type:"dmg", amount:28}},
+  gc086: {name:"보드게임 난입", emoji:"🎮", type:"absurd", desc:"나를 제외한 생존자 전원 3 데미지", target:"all_others", gen:{type:"aoe_dmg_others", amount:3}},
+  gc087: {name:"모래시계 난사", emoji:"⏳", type:"absurd", desc:"적에게 3~20 랜덤 데미지", target:"enemy", gen:{type:"random_dmg", min:3, max:20}},
+  gc088: {name:"두더지 보양식", emoji:"🦔", type:"absurd", desc:"최대체력 +8, 9 회복", target:"self", gen:{type:"self_maxhp_buff_heal", buff:8, heal:9}},
+  gc089: {name:"강아지 폭주", emoji:"🐶", type:"normal", desc:"적에게 1~30 랜덤 데미지", target:"enemy", gen:{type:"random_dmg", min:1, max:30}},
+  gc090: {name:"악어 일격", emoji:"🐊", type:"absurd", reactable:true, desc:"적에게 26 데미지", target:"enemy", gen:{type:"dmg", amount:26}},
+  gc091: {name:"롤러코스터 기적", emoji:"🎢", type:"absurd", desc:"자신 체력 1~19 랜덤 회복", target:"self", gen:{type:"random_heal", min:1, max:19}},
+  gc092: {name:"치약 힐링", emoji:"🪥", type:"absurd", desc:"자신 체력 19 회복", target:"self", gen:{type:"heal", amount:19}},
+  gc093: {name:"지각 치유", emoji:"🏃", type:"absurd", desc:"자신 체력 10 회복", target:"self", gen:{type:"heal", amount:10}},
+  gc094: {name:"연 랜덤 테러", emoji:"🪁", type:"normal", desc:"적에게 3~32 랜덤 데미지", target:"enemy", gen:{type:"random_dmg", min:3, max:32}},
+  gc095: {name:"떡볶이 충전", emoji:"🍥", type:"normal", desc:"자신 체력 15 회복", target:"self", gen:{type:"heal", amount:15}},
+  gc096: {name:"강아지 충전", emoji:"🐶", type:"normal", desc:"자신 체력 12 회복", target:"self", gen:{type:"heal", amount:12}},
+  gc097: {name:"팽이 요새", emoji:"🌀", type:"absurd", desc:"다음 받는 피해 완전 무효화", target:"self", gen:{type:"self_shield_full"}},
+  gc098: {name:"팽이 보급", emoji:"🌀", type:"absurd", desc:"자신 체력 9 회복", target:"self", gen:{type:"heal", amount:9}},
+  gc099: {name:"짤방 콤보", emoji:"🖼️", type:"absurd", reactable:true, desc:"적에게 20 데미지 + 자신 13 회복 동시 발동", target:"enemy", gen:{type:"dmg_self_heal", amount:20, heal:13}},
+  gc100: {name:"리모컨 충전", emoji:"📺", type:"absurd", desc:"자신 체력 10 회복", target:"self", gen:{type:"heal", amount:10}},
+  gc101: {name:"프라이팬 보급", emoji:"🍳", type:"absurd", desc:"자신 체력 14 회복", target:"self", gen:{type:"heal", amount:14}},
+  gc102: {name:"붕어빵 일격", emoji:"🐟", type:"absurd", reactable:true, desc:"적에게 7 데미지", target:"enemy", gen:{type:"dmg", amount:7}},
+  gc103: {name:"곰 깜짝 선물", emoji:"🐻", type:"absurd", desc:"적에게 발송: 50% 10 데미지 / 50% 10 회복", target:"enemy", gen:{type:"coin_target", amount:10}},
+  gc104: {name:"전구 기습", emoji:"💡", type:"absurd", reactable:true, desc:"적에게 12 데미지, 입힌 만큼 흡혈 회복", target:"enemy", gen:{type:"dmg_lifesteal", amount:12}},
+  gc105: {name:"시소 보약", emoji:"⚖️", type:"absurd", desc:"최대체력 +14, 12 회복", target:"self", gen:{type:"self_maxhp_buff_heal", buff:14, heal:12}},
+  gc106: {name:"스티커 치유", emoji:"🏷️", type:"absurd", desc:"자신 체력 12 회복", target:"self", gen:{type:"heal", amount:12}},
+  gc107: {name:"우산 보약", emoji:"☂️", type:"normal", desc:"최대체력 +11, 10 회복", target:"self", gen:{type:"self_maxhp_buff_heal", buff:11, heal:10}},
+  gc108: {name:"종이비행기 치유", emoji:"✈️", type:"absurd", desc:"자신 체력 18 회복", target:"self", gen:{type:"heal", amount:18}},
+  gc109: {name:"상어 일격", emoji:"🦈", type:"absurd", reactable:true, desc:"적에게 6 데미지", target:"enemy", gen:{type:"dmg", amount:6}},
+  gc110: {name:"옷걸이 폭격", emoji:"👔", type:"absurd", reactable:true, desc:"적에게 15 데미지", target:"enemy", gen:{type:"dmg", amount:15}},
+  gc111: {name:"톱니바퀴 보급", emoji:"⚙️", type:"normal", desc:"자신 체력 13 회복", target:"self", gen:{type:"heal", amount:13}},
+  gc112: {name:"청소기 도박 공격", emoji:"🧽", type:"normal", reactable:true, desc:"적에게 30 데미지, 반동으로 나도 6 데미지", target:"enemy", gen:{type:"dmg_recoil", amount:30, recoil:6}},
+  gc113: {name:"강아지 돌진", emoji:"🐶", type:"absurd", reactable:true, desc:"적에게 11 데미지", target:"enemy", gen:{type:"dmg", amount:11}},
+  gc114: {name:"판다 강타", emoji:"🐼", type:"normal", reactable:true, desc:"적에게 30 데미지", target:"enemy", gen:{type:"dmg", amount:30}},
+  gc115: {name:"참외 강타", emoji:"🍈", type:"normal", reactable:true, desc:"적에게 12 데미지", target:"enemy", gen:{type:"dmg", amount:12}},
+  gc116: {name:"마라탕 약화", emoji:"🌶️", type:"absurd", desc:"적의 다음 공격 카드 피해를 절반으로 저주", target:"enemy", gen:{type:"target_weaken"}},
+  gc117: {name:"풍선 강타", emoji:"🎈", type:"absurd", reactable:true, desc:"적에게 22 데미지", target:"enemy", gen:{type:"dmg", amount:22}},
+  gc118: {name:"보드게임 난사", emoji:"🎮", type:"normal", desc:"적에게 5~23 랜덤 데미지", target:"enemy", gen:{type:"random_dmg", min:5, max:23}},
+  gc119: {name:"파인애플 보급", emoji:"🍍", type:"absurd", desc:"자신 체력 18 회복", target:"self", gen:{type:"heal", amount:18}},
+  gc120: {name:"청소기 충전", emoji:"🧽", type:"absurd", desc:"자신 체력 10 회복", target:"self", gen:{type:"heal", amount:10}},
+  gc121: {name:"어묵 약화", emoji:"🍢", type:"absurd", desc:"적의 다음 공격 카드 피해를 절반으로 저주", target:"enemy", gen:{type:"target_weaken"}},
+  gc122: {name:"오리 동결", emoji:"🦆", type:"normal", desc:"적을 얼려서 다음 카드를 무효화", target:"enemy", gen:{type:"target_freeze"}},
+  gc123: {name:"탄산음료 단련", emoji:"🥤", type:"absurd", desc:"최대체력 +11", target:"self", gen:{type:"self_maxhp_buff", amount:11}},
+  gc124: {name:"상어 보급", emoji:"🦈", type:"absurd", desc:"자신 체력 5 회복", target:"self", gen:{type:"heal", amount:5}},
+  gc125: {name:"붕어빵 마비", emoji:"🐟", type:"absurd", desc:"적 하나가 다음 턴 스킵", target:"enemy", gen:{type:"target_skip"}},
+  gc126: {name:"김밥 기적", emoji:"🍙", type:"absurd", desc:"자신 체력 4~23 랜덤 회복", target:"self", gen:{type:"random_heal", min:4, max:23}},
+  gc127: {name:"출근길 기적", emoji:"🚇", type:"absurd", desc:"자신 체력 3~33 랜덤 회복", target:"self", gen:{type:"random_heal", min:3, max:33}},
+  gc128: {name:"샴푸 필살기", emoji:"🧴", type:"absurd", reactable:true, desc:"적에게 23 데미지, 반동으로 나도 4 데미지", target:"enemy", gen:{type:"dmg_recoil", amount:23, recoil:4}},
+  gc129: {name:"빨래집게 돌진", emoji:"🧷", type:"absurd", reactable:true, desc:"적에게 27 데미지", target:"enemy", gen:{type:"dmg", amount:27}},
+  gc130: {name:"청소기 연계기", emoji:"🧽", type:"absurd", reactable:true, desc:"적에게 6 데미지 + 자신 12 회복 동시 발동", target:"enemy", gen:{type:"dmg_self_heal", amount:6, heal:12}},
+  gc131: {name:"팽이 운명 교차", emoji:"🌀", type:"absurd", desc:"적과 체력을 맞바꾼다", target:"enemy", gen:{type:"hp_swap"}},
+  gc132: {name:"출근길 미스터리 상자", emoji:"🚇", type:"absurd", desc:"적에게 발송: 50% 16 데미지 / 50% 16 회복", target:"enemy", gen:{type:"coin_target", amount:16}},
+
+
+  // ---- 초희귀 카오스 카드 추가분 ----
+  rc001: {name:"빙하기 도래", emoji:"🧊", type:"absurd", rare:true, desc:"생존자 전원의 체력을 평균값으로 균등하게 맞춘다", target:"none", gen:{type:"hp_equalize"}},
+  rc002: {name:"심판의 날", emoji:"⚖️", type:"absurd", rare:true, desc:"자신의 체력을 최대치까지 완전히 회복한다", target:"self", gen:{type:"full_heal"}},
+  rc003: {name:"최후의 만찬", emoji:"🍽️", type:"absurd", rare:true, desc:"자신의 체력을 최대치까지 완전히 회복한다", target:"self", gen:{type:"full_heal"}},
+  rc004: {name:"종말의 나팔", emoji:"📯", type:"absurd", rare:true, desc:"나를 제외한 전원 26 데미지 (모든 방어 무시)", target:"all_others", gen:{type:"aoe_true_dmg_others", amount:26}},
+  rc005: {name:"만물회귀", emoji:"♻️", type:"absurd", rare:true, desc:"자신의 체력을 최대치까지 완전히 회복한다", target:"self", gen:{type:"full_heal"}},
+  rc006: {name:"빅뱅 재현", emoji:"💥", type:"absurd", rare:true, desc:"최대체력 +34, 56 회복", target:"self", gen:{type:"self_maxhp_buff_heal", buff:34, heal:56}},
+  rc007: {name:"핵융합로 폭주", emoji:"☢️", type:"absurd", rare:true, desc:"적에게 63 데미지", target:"enemy", gen:{type:"dmg", amount:63}},
+  rc008: {name:"무한 재생", emoji:"🔄", type:"absurd", rare:true, desc:"적에게 77 데미지 (모든 방어 무시)", target:"enemy", gen:{type:"true_dmg", amount:77}},
+  rc009: {name:"대멸종 선언", emoji:"🦖", type:"absurd", rare:true, desc:"적 하나를 즉시 탈락시킨다 (즉사)", target:"enemy", gen:{type:"instant_kill"}},
+  rc010: {name:"전지전능", emoji:"🌟", type:"absurd", rare:true, desc:"최대체력 +32, 47 회복", target:"self", gen:{type:"self_maxhp_buff_heal", buff:32, heal:47}},
+  rc011: {name:"차원 붕괴", emoji:"🌀", type:"absurd", rare:true, desc:"최대체력 +51, 38 회복", target:"self", gen:{type:"self_maxhp_buff_heal", buff:51, heal:38}},
+  rc012: {name:"악마와의 계약", emoji:"😈", type:"absurd", rare:true, desc:"자신 체력 48 회복", target:"self", gen:{type:"heal", amount:48}},
+  rc013: {name:"화산 대폭발", emoji:"🌋", type:"absurd", rare:true, desc:"최대체력 +44, 35 회복", target:"self", gen:{type:"self_maxhp_buff_heal", buff:44, heal:35}},
+  rc014: {name:"공허의 손길", emoji:"🖤", type:"absurd", rare:true, desc:"적에게 83 데미지 (모든 방어 무시)", target:"enemy", gen:{type:"true_dmg", amount:83}},
+  rc015: {name:"불사의 비약", emoji:"🧪", type:"absurd", rare:true, desc:"자신의 체력을 최대치까지 완전히 회복한다", target:"self", gen:{type:"full_heal"}},
+  rc016: {name:"운명 조작", emoji:"🎲", type:"absurd", rare:true, desc:"생존자 전원의 체력을 완전히 무작위로 뒤섞는다", target:"none", gen:{type:"shuffle_hp"}},
+  rc017: {name:"블랙홀 생성", emoji:"🕳️", type:"absurd", rare:true, desc:"적에게 47 데미지", target:"enemy", gen:{type:"dmg", amount:47}},
+  rc018: {name:"초신성 폭발", emoji:"✨", type:"absurd", rare:true, desc:"적에게 50 데미지", target:"enemy", gen:{type:"dmg", amount:50}},
+  rc019: {name:"소행성 충돌", emoji:"☄️", type:"absurd", rare:true, desc:"자신 체력 47 회복", target:"self", gen:{type:"heal", amount:47}},
+  rc020: {name:"천벌", emoji:"⚡", type:"absurd", rare:true, desc:"최대체력 +42, 58 회복", target:"self", gen:{type:"self_maxhp_buff_heal", buff:42, heal:58}},
+  rc021: {name:"절대영도", emoji:"❄️", type:"absurd", rare:true, desc:"최대체력 +59, 40 회복", target:"self", gen:{type:"self_maxhp_buff_heal", buff:59, heal:40}},
+  rc022: {name:"역병 창궐", emoji:"🦠", type:"absurd", rare:true, desc:"자신의 체력을 최대치까지 완전히 회복한다", target:"self", gen:{type:"full_heal"}},
+  rc023: {name:"시공간 왜곡", emoji:"🕳️", type:"absurd", rare:true, desc:"생존자 전원의 체력을 완전히 무작위로 뒤섞는다", target:"none", gen:{type:"shuffle_hp"}},
+  rc024: {name:"태양 플레어", emoji:"☀️", type:"absurd", rare:true, desc:"나를 제외한 전원 25 데미지 (모든 방어 무시)", target:"all_others", gen:{type:"aoe_true_dmg_others", amount:25}},
+
+  // ---- 설치형 카드 추가분 ----
+  inst001: {name:"경보기 설치", emoji:"🚨", type:"absurd", desc:"적에게 설치, 1턴 뒤 5~29 랜덤 데미지 자동 발동", target:"enemy", install:1, installEffect:{type:"random_dmg", min:5, max:29}},
+  inst002: {name:"자동 우산 설치", emoji:"☂️", type:"absurd", desc:"설치 후 2턴 뒤 자신 26 회복 자동 발동", target:"self", install:2, installEffect:{type:"heal", amount:26}},
+  inst003: {name:"타이머 폭죽 설치", emoji:"🎆", type:"absurd", desc:"설치 후 2턴 뒤 자신 최대체력 +14 자동 발동", target:"self", install:2, installEffect:{type:"maxhp_buff", amount:14}},
+  inst004: {name:"배터리 충전기 설치", emoji:"🔌", type:"absurd", desc:"설치 후 1턴 뒤 자신 최대체력 +22 자동 발동", target:"self", install:1, installEffect:{type:"maxhp_buff", amount:22}},
+  inst005: {name:"자판기 설치", emoji:"🥤", type:"absurd", desc:"설치 후 4턴 뒤 자신 최대체력 +21 자동 발동", target:"self", install:4, installEffect:{type:"maxhp_buff", amount:21}},
+  inst006: {name:"낚싯대 설치", emoji:"🎣", type:"absurd", desc:"적에게 설치, 2턴 뒤 1~20 랜덤 데미지 자동 발동", target:"enemy", install:2, installEffect:{type:"random_dmg", min:1, max:20}},
+  inst007: {name:"정수기 설치", emoji:"🚰", type:"absurd", desc:"적에게 설치, 4턴 뒤 28 데미지 자동 발동 (방어 절반 무시)", target:"enemy", install:4, installEffect:{type:"dmg", amount:28, pierce:true}},
+  inst008: {name:"드론 설치", emoji:"🛸", type:"absurd", desc:"설치 후 1턴 뒤 자신 29 회복 자동 발동", target:"self", install:1, installEffect:{type:"heal", amount:29}},
+  inst009: {name:"공기청정기 설치", emoji:"🌬️", type:"absurd", desc:"설치 후 2턴 뒤 나 외 전원 9 데미지 자동 발동", target:"enemy", install:2, installEffect:{type:"aoe_dmg_others", amount:9}},
+  inst010: {name:"감시 카메라 설치", emoji:"📷", type:"absurd", desc:"설치 후 2턴 뒤 자신 34 회복 자동 발동", target:"self", install:2, installEffect:{type:"heal", amount:34}},
+  inst011: {name:"무인 택배함 설치", emoji:"📦", type:"absurd", desc:"설치 후 3턴 뒤 나 외 전원 14 데미지 자동 발동", target:"enemy", install:3, installEffect:{type:"aoe_dmg_others", amount:14}},
+  inst012: {name:"석궁 트랩 설치", emoji:"🏹", type:"absurd", desc:"적에게 설치, 2턴 뒤 25 데미지 자동 발동 (방어 절반 무시)", target:"enemy", install:2, installEffect:{type:"dmg", amount:25, pierce:true}},
+  inst013: {name:"씨앗 설치", emoji:"🌱", type:"absurd", desc:"설치 후 3턴 뒤 자신 최대체력 +25 자동 발동", target:"self", install:3, installEffect:{type:"maxhp_buff", amount:25}},
+  inst014: {name:"자동 급식기 설치", emoji:"🍚", type:"absurd", desc:"설치 후 3턴 뒤 자신 35 회복 자동 발동", target:"self", install:3, installEffect:{type:"heal", amount:35}},
+  inst015: {name:"자동판매 부스 설치", emoji:"🏪", type:"absurd", desc:"적에게 설치, 1턴 뒤 25 데미지 자동 발동", target:"enemy", install:1, installEffect:{type:"dmg", amount:25}},
+  inst016: {name:"보일러 설치", emoji:"♨️", type:"absurd", desc:"설치 후 1턴 뒤 자신 19 회복 자동 발동", target:"self", install:1, installEffect:{type:"heal", amount:19}},
+  inst017: {name:"지뢰 설치", emoji:"💣", type:"absurd", desc:"설치 후 2턴 뒤 자신 5~27 랜덤 회복 자동 발동", target:"self", install:2, installEffect:{type:"random_heal", min:5, max:27}},
+  inst018: {name:"부비트랩 설치", emoji:"🪤", type:"absurd", desc:"설치 후 3턴 뒤 나 외 전원 6 데미지 자동 발동", target:"enemy", install:3, installEffect:{type:"aoe_dmg_others", amount:6}},
+  inst019: {name:"가습기 설치", emoji:"💧", type:"absurd", desc:"설치 후 3턴 뒤 자신 최대체력 +17 자동 발동", target:"self", install:3, installEffect:{type:"maxhp_buff", amount:17}},
+  inst020: {name:"스프링클러 설치", emoji:"🚿", type:"absurd", desc:"설치 후 3턴 뒤 자신 1~20 랜덤 회복 자동 발동", target:"self", install:3, installEffect:{type:"random_heal", min:1, max:20}},
+
+  // ---- 즉시반응 카드 추가분 ----
+  ins001: {name:"즉시 방패술", emoji:"⚡🛡️", type:"absurd", instant:true, reaction:"guard", desc:"공격받는 순간 즉시 사용 - 이번 공격을 완전히 무효화", target:"none"},
+  ins002: {name:"즉시 흡수막", emoji:"⚡🧲", type:"normal", instant:true, reaction:"reflect", desc:"공격받는 순간 즉시 사용 - 피해를 공격자에게 그대로 반사", target:"none"},
+  ins003: {name:"즉시 텔레포트", emoji:"⚡🌀", type:"absurd", instant:true, reaction:"counter_heal", desc:"공격받는 순간 즉시 사용 - 받은 피해만큼 그 자리에서 회복", target:"none"},
+  ins004: {name:"즉시 만능 우산", emoji:"⚡☂️", type:"absurd", instant:true, reaction:"counter_attack", reactionAmount:13, desc:"공격받는 순간 즉시 사용 - 피해는 그대로 받지만 공격자에게 반격 데미지", target:"none"},
+  ins005: {name:"즉시 새치기", emoji:"⚡🏃", type:"normal", instant:true, reaction:"guard", desc:"공격받는 순간 즉시 사용 - 이번 공격을 완전히 무효화", target:"none"},
+  ins006: {name:"즉시 정신승리", emoji:"⚡🧠", type:"absurd", instant:true, reaction:"reflect", desc:"공격받는 순간 즉시 사용 - 피해를 공격자에게 그대로 반사", target:"none"},
+  ins007: {name:"즉시 회피", emoji:"⚡🌫️", type:"normal", instant:true, reaction:"counter_heal", desc:"공격받는 순간 즉시 사용 - 받은 피해만큼 그 자리에서 회복", target:"none"},
+  ins008: {name:"즉시 눈속임", emoji:"⚡🎭", type:"absurd", instant:true, reaction:"counter_attack", reactionAmount:15, desc:"공격받는 순간 즉시 사용 - 피해는 그대로 받지만 공격자에게 반격 데미지", target:"none"},
+  ins009: {name:"즉시 맞불", emoji:"⚡🔥", type:"absurd", instant:true, reaction:"guard", desc:"공격받는 순간 즉시 사용 - 이번 공격을 완전히 무효화", target:"none"},
+  ins010: {name:"즉시 카운터", emoji:"⚡👊", type:"absurd", instant:true, reaction:"reflect", desc:"공격받는 순간 즉시 사용 - 피해를 공격자에게 그대로 반사", target:"none"},
+  ins011: {name:"즉시 되받아치기", emoji:"⚡🪃", type:"absurd", instant:true, reaction:"counter_heal", desc:"공격받는 순간 즉시 사용 - 받은 피해만큼 그 자리에서 회복", target:"none"},
+  ins012: {name:"즉시 역전", emoji:"⚡🔃", type:"normal", instant:true, reaction:"counter_attack", reactionAmount:16, desc:"공격받는 순간 즉시 사용 - 피해는 그대로 받지만 공격자에게 반격 데미지", target:"none"},
+  ins013: {name:"즉시 이단옆차기", emoji:"⚡🦵", type:"normal", instant:true, reaction:"guard", desc:"공격받는 순간 즉시 사용 - 이번 공격을 완전히 무효화", target:"none"},
+  ins014: {name:"즉시 반박", emoji:"⚡💬", type:"absurd", instant:true, reaction:"reflect", desc:"공격받는 순간 즉시 사용 - 피해를 공격자에게 그대로 반사", target:"none"},
+  ins015: {name:"즉시 오뚝이", emoji:"⚡🎯", type:"absurd", instant:true, reaction:"counter_heal", desc:"공격받는 순간 즉시 사용 - 받은 피해만큼 그 자리에서 회복", target:"none"},
+};
+const CARD_POOL = Object.keys(CARDS);
+const WEIGHTED_POOL = CARD_POOL.map(id=>({ id, weight: CARDS[id].rare ? 1 : 40 }));
+const WEIGHTED_TOTAL = WEIGHTED_POOL.reduce((s,c)=>s+c.weight,0);
+function randomCard(){
+  let r = Math.random()*WEIGHTED_TOTAL;
+  for(const c of WEIGHTED_POOL){ if(r < c.weight) return c.id; r -= c.weight; }
+  return WEIGHTED_POOL[WEIGHTED_POOL.length-1].id;
+}
+function drawHand(n){ const h=[]; for(let i=0;i<n;i++) h.push(randomCard()); return h; }
+
+// ---------- PeerJS 연결 헬퍼 ----------
+function peerLibAvailable(){ return typeof Peer !== 'undefined'; }
+
+function createPeerWithId(id){
+  return new Promise((resolve, reject)=>{
+    let settled = false;
+    const p = new Peer(id, { debug: 0 });
+    p.on('open', ()=>{ settled = true; resolve(p); });
+    p.on('error', err=>{ if(!settled){ settled = true; reject(err); } else { console.error('[peer error]', err); } });
+  });
+}
+function createPeerAuto(){
+  return new Promise((resolve, reject)=>{
+    let settled = false;
+    const p = new Peer({ debug: 0 });
+    p.on('open', ()=>{ settled = true; resolve(p); });
+    p.on('error', err=>{ if(!settled){ settled = true; reject(err); } else { console.error('[peer error]', err); } });
+  });
+}
+function connectToHost(peer, hostPeerId, timeoutMs){
+  return new Promise((resolve, reject)=>{
+    let settled = false;
+    const conn = peer.connect(hostPeerId, { reliable: true });
+    const timer = setTimeout(()=>{
+      if(!settled){ settled = true; reject(new Error('연결 시간 초과')); }
+    }, timeoutMs || 8000);
+    conn.on('open', ()=>{
+      if(settled) return; settled = true; clearTimeout(timer); resolve(conn);
+    });
+    conn.on('error', err=>{
+      if(settled) return; settled = true; clearTimeout(timer); reject(err);
+    });
+  });
+}
+
+// ---------- 전역 상태 ----------
+const myId = genId();
+let myName = "";
+let roomCode = "";
+let screen = "home"; // home | lobby | game
+let room = null;      // 캐노니컬 게임 상태 (호스트) 또는 마지막 수신 상태(클라이언트)
+let uiError = "";
+let connLostMsg = "";
+let connecting = false;
+let joinCodeInput = "";
+let nameInput = "";
+
+let peer = null;
+let isHost = false;
+let hostConn = null;         // 클라이언트 → 호스트 연결
+let hostConnections = [];    // 호스트가 들고 있는 클라이언트 연결 목록
+let pendingAttackTimer = null; // 호스트 전용: 반응 대기 타임아웃
+let botTurnTimer = null;       // 호스트 전용: AI 봇 턴 자동 진행 타이머
+let shownReactionFor = null;   // 클라이언트: 이미 반응 모달을 띄운 pendingAttack.id
+
+// ---------- 렌더 루트 ----------
+const app = document.getElementById('app');
+function render(){
+  if(screen === "home") renderHome();
+  else if(screen === "lobby") renderLobby();
+  else if(screen === "game") renderGame();
+}
+
+// ================= HOME =================
+function renderHome(){
+  app.innerHTML = `
+    <div class="hero">
+      <h1 class="display">카오스 배틀</h1>
+      <p>병맛 카드 온라인 턴제 대전 🔥 최후의 1인이 될 때까지!</p>
+    </div>
+    <div class="panel">
+      <h2>🎮 닉네임</h2>
+      <input id="nameInput" type="text" maxlength="10" placeholder="닉네임 입력 (최대 10자)" value="${escapeHtml(nameInput)}" />
+
+      <div class="mt" style="display:flex; gap:10px;">
+        <button id="btnCreate" class="full" ${connecting?'disabled':''}>${connecting ? '연결 중...' : '🆕 방 만들기'}</button>
+      </div>
+
+      <div class="mt row">
+        <input id="joinInput" type="text" maxlength="4" placeholder="초대코드 4자리" value="${escapeHtml(joinCodeInput)}" style="text-transform:uppercase;" />
+        <button id="btnJoin" class="secondary" ${connecting?'disabled':''}>${connecting ? '연결 중...' : '참가'}</button>
+      </div>
+      <div class="err">${uiError}</div>
+      <div class="hint">같은 코드를 입력한 친구들과 브라우저끼리 직접(P2P) 연결돼요. 2~8명까지 가능. 대기실에서 방장이 AI를 추가하면 혼자서도 플레이할 수 있어요. 방을 만든 사람의 브라우저 탭이 계속 열려 있어야 하고, 새로고침하면 접속이 끊기니 주의!</div>
+    </div>
+    <div class="footer-note">병맛 카드 263종 · 실시간 턴제 · 서버 없이 브라우저끼리 직접 연결</div>
+  `;
+  document.getElementById('nameInput').oninput = e=>{ nameInput = e.target.value; };
+  document.getElementById('joinInput').oninput = e=>{ joinCodeInput = e.target.value.toUpperCase(); };
+  document.getElementById('btnCreate').onclick = handleCreateRoom;
+  document.getElementById('btnJoin').onclick = handleJoinRoom;
+}
+
+async function handleCreateRoom(){
+  uiError = ""; connLostMsg = "";
+  if(!peerLibAvailable()){ uiError = "연결 라이브러리를 불러오지 못했어. 인터넷 연결을 확인하고 새로고침해줘."; render(); return; }
+  const nm = nameInput.trim();
+  if(!nm){ uiError = "닉네임을 입력해줘!"; render(); return; }
+  myName = nm;
+  connecting = true; render();
+
+  let lastErr = null;
+  for(let attempt=0; attempt<4; attempt++){
+    const code = genRoomCode();
+    try{
+      peer = await createPeerWithId(PEER_PREFIX + code);
+      isHost = true; hostConnections = [];
+      room = {
+        code, hostId: myId, phase: "lobby",
+        players: [ { id: myId, name: myName, hp:100, maxHp:100, hand: [], alive:true, ready:false, status:{} } ],
+        turnOrder: [], turnIndex: 0, log: [`🎉 ${myName}님이 방을 만들었어요.`],
+        lastPlayed: null, winner: null
+      };
+      peer.on('connection', conn=> setupHostConnection(conn));
+      peer.on('disconnected', ()=>{ connLostMsg = "⚠️ 연결이 끊겼어. 새로고침 후 다시 시도해줘."; render(); });
+      roomCode = code; screen = "lobby"; connecting = false;
+      render();
+      return;
+    }catch(err){
+      lastErr = err;
+      if(err && err.type === 'unavailable-id') continue; // 코드 충돌, 재시도
+      break;
+    }
+  }
+  connecting = false;
+  uiError = "방 생성 실패: " + (lastErr && lastErr.message ? lastErr.message : "연결할 수 없어. 잠시 후 다시 시도해줘.");
+  render();
+}
+
+async function handleJoinRoom(){
+  uiError = ""; connLostMsg = "";
+  if(!peerLibAvailable()){ uiError = "연결 라이브러리를 불러오지 못했어. 인터넷 연결을 확인하고 새로고침해줘."; render(); return; }
+  const nm = nameInput.trim();
+  const code = joinCodeInput.trim().toUpperCase();
+  if(!nm){ uiError = "닉네임을 입력해줘!"; render(); return; }
+  if(code.length !== 4){ uiError = "초대코드 4자리를 입력해줘!"; render(); return; }
+  myName = nm;
+  connecting = true; render();
+
+  try{
+    peer = await createPeerAuto();
+    const conn = await connectToHost(peer, PEER_PREFIX + code, 8000);
+    isHost = false; hostConn = conn;
+    conn.on('data', data=> handleClientData(data));
+    conn.on('close', ()=>{ connLostMsg = "⚠️ 호스트와 연결이 끊겼어. 새로고침 후 다시 참가해줘."; render(); });
+    conn.on('error', err=>{ console.error('[conn error]', err); });
+    conn.send({ type:'join', id: myId, name: myName });
+    roomCode = code; connecting = false;
+    // 첫 상태는 host가 'state' 메시지로 보내줄 때 렌더됨
+    render();
+  }catch(err){
+    connecting = false;
+    if(peer){ try{ peer.destroy(); }catch(e){} peer=null; }
+    uiError = "참가 실패: 그런 방이 없거나 연결할 수 없어. 코드를 확인해줘. (" + (err && err.message ? err.message : "") + ")";
+    render();
+  }
+}
+
+function handleClientData(data){
+  if(data.type === 'state'){
+    room = data.room;
+    if(room.phase === 'playing' || room.phase === 'ended') screen = 'game';
+    else screen = 'lobby';
+    render();
+  } else if(data.type === 'rejected'){
+    uiError = data.reason || "입장이 거부됐어.";
+    screen = 'home'; room = null;
+    render();
+  }
+}
+
+// ---------- 호스트: 연결/액션 처리 ----------
+function setupHostConnection(conn){
+  conn.on('data', data=> processAction(data, conn));
+  conn.on('close', ()=>{ hostConnections = hostConnections.filter(c=>c!==conn); });
+  conn.on('error', err=> console.error('[host conn error]', err));
+  hostConnections.push(conn);
+}
+
+function broadcastState(){
+  if(!isHost || !room) return;
+  hostConnections.forEach(c=>{
+    try{ c.send({ type:'state', room }); }catch(e){ console.error('[broadcast]', e); }
+  });
+  if(room.phase === 'playing' || room.phase === 'ended') screen = 'game';
+  else if(room.phase === 'lobby') screen = 'lobby';
+  render();
+  maybeRunBotTurn();
+}
+
+function processAction(action, fromConn){
+  if(!isHost || !room) return;
+  switch(action.type){
+    case 'join': {
+      if(room.phase !== 'lobby'){ if(fromConn) try{ fromConn.send({type:'rejected', reason:'이미 게임이 시작된 방이야.'}); }catch(e){} return; }
+      if(room.players.length >= 8){ if(fromConn) try{ fromConn.send({type:'rejected', reason:'방이 꽉 찼어 (최대 8명).'}); }catch(e){} return; }
+      let name = action.name;
+      if(room.players.some(p=>p.name === name)) name = name + '_' + (1+rand(99));
+      room.players.push({ id: action.id, name, hp:100, maxHp:100, hand:[], alive:true, ready:false, status:{} });
+      room.log.push(`👋 ${name}님이 입장했어요.`);
+      break;
+    }
+    case 'toggleReady': {
+      const p = room.players.find(x=>x.id===action.id);
+      if(p) p.ready = !p.ready;
+      break;
+    }
+    case 'addBot': {
+      if(room.phase !== 'lobby') return;
+      if(room.players.length >= 8) return;
+      const botCount = room.players.filter(p=>p.isBot).length;
+      room.players.push({ id: 'bot_'+genId(), name: `AI ${botCount+1}`, hp:100, maxHp:100, hand:[], alive:true, ready:true, status:{}, isBot:true });
+      room.log.push(`🤖 AI ${botCount+1}이(가) 합류했어요.`);
+      break;
+    }
+    case 'removeBot': {
+      if(room.phase !== 'lobby') return;
+      const idx = room.players.findIndex(p=>p.id===action.botId && p.isBot);
+      if(idx>=0) room.players.splice(idx,1);
+      break;
+    }
+    case 'startGame': {
+      if(room.players.length < 2) return;
+      room.players.forEach(p=>{ p.hp=100; p.maxHp=100; p.hand=drawHand(5); p.alive=true; p.status={}; });
+      room.turnOrder = room.players.map(p=>p.id);
+      room.turnIndex = 0;
+      room.phase = "playing";
+      room.log = [`⚔️ 전투 시작! ${room.players.length}명이 카오스 속으로!`];
+      room.lastPlayed = null;
+      room.winner = null;
+      room.installs = [];
+      room.pendingAttack = null;
+      if(pendingAttackTimer){ clearTimeout(pendingAttackTimer); pendingAttackTimer = null; }
+      if(botTurnTimer){ clearTimeout(botTurnTimer); botTurnTimer = null; }
+      break;
+    }
+    case 'playCard': {
+      applyPlayCard(action.id, action.cardId, action.handIdx, action.targetId, action.choiceId);
+      break;
+    }
+    case 'react': {
+      if(!room.pendingAttack || room.pendingAttack.targetId !== action.id) return;
+      resolvePendingAttack(action.reactionCardId || null);
+      break;
+    }
+    default: return;
+  }
+  broadcastState();
+}
+
+function playerHasInstant(p){
+  return p.hand.some(cid=>CARDS[cid] && CARDS[cid].instant);
+}
+
+function finishTurn(actor, cardId, handIdx){
+  actor.hand[handIdx] = randomCard();
+  tickInstalls(room);
+  const aliveNow = room.players.filter(p=>p.alive);
+  if(aliveNow.length <= 1){
+    room.phase = "ended";
+    room.winner = aliveNow.length===1 ? aliveNow[0].id : null;
+    room.log.push(aliveNow.length===1 ? `👑 ${aliveNow[0].name}님이 최후의 생존자!` : `💥 전멸... 무승부.`);
+  } else {
+    advanceTurn(room, actor);
+  }
+}
+
+function applyPlayCard(actorId, cardId, handIdx, targetId, choiceId){
+  const currentId = room.turnOrder[room.turnIndex];
+  if(currentId !== actorId) return; // 이미 턴이 넘어감
+  if(room.pendingAttack) return; // 반응 대기 중엔 새 카드 진행 불가
+  const actor = room.players.find(p=>p.id===actorId);
+  if(!actor || !actor.alive) return;
+
+  const c = CARDS[cardId];
+  const target = targetId ? room.players.find(p=>p.id===targetId) : null;
+
+  if(c.reactable && target && target.alive && playerHasInstant(target)){
+    room.pendingAttack = { id: genId(), cardId, actorId, targetId, choiceId: choiceId||null, handIdx };
+    room.log.push(`⚡ ${actor.name}의 [${c.name}]! ${target.name}, 8초 안에 반응해!`);
+    schedulePendingAttackTimeout();
+    return;
+  }
+
+  resolveEffect(room, actor, cardId, targetId, choiceId);
+  finishTurn(actor, cardId, handIdx);
+}
+
+function schedulePendingAttackTimeout(){
+  if(pendingAttackTimer) clearTimeout(pendingAttackTimer);
+  pendingAttackTimer = setTimeout(()=>{
+    if(isHost && room && room.pendingAttack){
+      resolvePendingAttack(null);
+      broadcastState();
+    }
+  }, 8000);
+}
+
+function resolvePendingAttack(reactionCardId){
+  if(!room || !room.pendingAttack) return;
+  const pa = room.pendingAttack;
+  room.pendingAttack = null;
+  if(pendingAttackTimer){ clearTimeout(pendingAttackTimer); pendingAttackTimer = null; }
+
+  const actor = room.players.find(p=>p.id===pa.actorId);
+  const target = room.players.find(p=>p.id===pa.targetId);
+  if(!actor || !actor.alive || !target) return;
+
+  let counterAmount = 0;
+  if(reactionCardId && target.alive){
+    const idx = target.hand.findIndex(cid=>cid===reactionCardId);
+    const rc = CARDS[reactionCardId];
+    if(idx>=0 && rc && rc.instant){
+      if(rc.reaction === 'guard') target.status.shield_full = true;
+      else if(rc.reaction === 'reflect') target.status.mirror_reflect = true;
+      else if(rc.reaction === 'counter_heal') target.status.counter_heal_pending = true;
+      else if(rc.reaction === 'counter_attack') counterAmount = rc.reactionAmount || 12;
+      target.hand[idx] = randomCard();
+      room.log.push(`⚡ ${target.name}이(가) [${rc.name}]로 반응했다!`);
+    }
+  } else {
+    room.log.push(`⏱️ ${target.name}이(가) 반응하지 않아 공격이 그대로 적중한다!`);
+  }
+
+  resolveEffect(room, actor, pa.cardId, pa.targetId, pa.choiceId);
+  if(counterAmount && actor.alive){
+    applyDamageStandalone(room, target, actor, counterAmount, `${target.name}의 즉시 반격`, {});
+  }
+  finishTurn(actor, pa.cardId, pa.handIdx);
+}
+
+// ---------- AI 봇 자동 진행 ----------
+function maybeRunBotTurn(){
+  if(!isHost || !room || room.phase !== 'playing') return;
+  if(botTurnTimer) return; // 이미 예약됨
+
+  if(room.pendingAttack){
+    const target = room.players.find(p=>p.id===room.pendingAttack.targetId);
+    if(target && target.isBot && target.alive){
+      const paId = room.pendingAttack.id;
+      botTurnTimer = setTimeout(()=>{
+        botTurnTimer = null;
+        runBotReaction(paId);
+      }, 1100);
+    }
+    return;
+  }
+
+  const currentId = room.turnOrder[room.turnIndex];
+  const current = room.players.find(p=>p.id===currentId);
+  if(current && current.isBot && current.alive){
+    botTurnTimer = setTimeout(()=>{
+      botTurnTimer = null;
+      runBotTurn(current.id);
+    }, 1100);
+  }
+}
+
+function pickBotTarget(enemies){
+  if(Math.random() < 0.7){
+    return enemies.reduce((a,b)=> a.hp<=b.hp ? a : b).id;
+  }
+  return enemies[Math.floor(Math.random()*enemies.length)].id;
+}
+
+function runBotTurn(botId){
+  if(!isHost || !room || room.phase !== 'playing' || room.pendingAttack) return;
+  const currentId = room.turnOrder[room.turnIndex];
+  if(currentId !== botId) return;
+  const bot = room.players.find(p=>p.id===botId);
+  if(!bot || !bot.alive) return;
+
+  const nonInstant = bot.hand.map((cid,idx)=>({cid,idx})).filter(x=>!CARDS[x.cid].instant);
+  const pool = nonInstant.length ? nonInstant : bot.hand.map((cid,idx)=>({cid,idx}));
+  if(!pool.length) return;
+  const chosen = pool[Math.floor(Math.random()*pool.length)];
+  const cardId = chosen.cid, handIdx = chosen.idx;
+  const c = CARDS[cardId];
+  const enemies = room.players.filter(p=>p.alive && p.id!==bot.id);
+
+  let choiceId = null, targetId = null;
+  if(c.choices){
+    const healthy = bot.hp > bot.maxHp*0.4;
+    const attackChoice = c.choices.find(ch=>ch.kind==='attack');
+    const otherChoice = c.choices.find(ch=>ch.kind!=='attack');
+    const choice = (healthy && attackChoice) ? attackChoice : (otherChoice || c.choices[0]);
+    choiceId = choice.id;
+    if(choice.kind === 'attack' && enemies.length) targetId = pickBotTarget(enemies);
+  } else if(c.target === 'enemy'){
+    if(enemies.length) targetId = pickBotTarget(enemies);
+  }
+
+  applyPlayCard(bot.id, cardId, handIdx, targetId, choiceId);
+  broadcastState();
+}
+
+function runBotReaction(paId){
+  if(!isHost || !room || !room.pendingAttack || room.pendingAttack.id !== paId) return;
+  const pa = room.pendingAttack;
+  const target = room.players.find(p=>p.id===pa.targetId);
+  if(!target) return;
+  const instants = target.hand.filter(cid=>CARDS[cid] && CARDS[cid].instant);
+  let reactionCardId = null;
+  if(instants.length && Math.random() < 0.65){
+    reactionCardId = instants[Math.floor(Math.random()*instants.length)];
+  }
+  resolvePendingAttack(reactionCardId);
+  broadcastState();
+}
+
+// ---------- 설치형 카드 타이머 ----------
+function applyDamageStandalone(state, attacker, target, amount, sourceName, opts){
+  opts = opts || {};
+  let dmg = amount;
+  if(target.status.dodge){
+    delete target.status.dodge;
+    state.log.push(`🌫️ ${target.name}이(가) ${sourceName}을(를) 완전히 피했다!`);
+    return;
+  }
+  if(target.status.shield_full){
+    delete target.status.shield_full;
+    state.log.push(`🧱 ${target.name}의 철벽 방어가 ${sourceName}을(를) 완전히 막았다!`);
+    return;
+  }
+  if(target.status.shield_half && !opts.pierce){ dmg = Math.ceil(dmg/2); delete target.status.shield_half; }
+  if(target.status.mirror_reflect){
+    delete target.status.mirror_reflect;
+    if(attacker){
+      attacker.hp = clamp(attacker.hp-dmg,0,attacker.maxHp);
+      state.log.push(`🪞 ${target.name}의 거울이 ${sourceName}을(를) 반사! ${attacker.name}이(가) 대신 맞음.`);
+      if(attacker.hp<=0) attacker.alive=false;
+    }
+    return;
+  }
+  target.hp = clamp(target.hp-dmg,0,target.maxHp);
+  state.log.push(`💥 ${sourceName} → ${target.name}에게 ${dmg} 데미지!`);
+  if(target.hp<=0) target.alive=false;
+  if(target.status.counter_heal_pending){
+    delete target.status.counter_heal_pending;
+    if(target.alive){
+      target.hp = clamp(target.hp+dmg,0,target.maxHp);
+      state.log.push(`💊⚡ ${target.name}이(가) 즉시 회복으로 ${dmg}만큼 되돌려 회복했다!`);
+    }
+  }
+}
+
+function tickInstalls(state){
+  if(!state.installs || !state.installs.length) return;
+  const stillActive = [];
+  state.installs.forEach(inst=>{
+    inst.turnsLeft -= 1;
+    if(inst.turnsLeft > 0){ stillActive.push(inst); return; }
+    triggerInstall(state, inst);
+  });
+  state.installs = stillActive;
+}
+
+function triggerInstall(state, inst){
+  const card = CARDS[inst.cardId];
+  const owner = state.players.find(p=>p.id===inst.ownerId);
+  const target = inst.targetId ? state.players.find(p=>p.id===inst.targetId) : null;
+  const alive = ()=> state.players.filter(p=>p.alive);
+  const e = card && card.installEffect;
+  if(!e){ return; }
+
+  switch(e.type){
+    case 'dmg':
+      if(target && target.alive){
+        applyDamageStandalone(state, owner, target, e.amount, `${card.name} 발동`, {pierce:e.pierce});
+      } else {
+        state.log.push(`⏰ ${card.name}이(가) 발동했지만 대상이 이미 없어서 허공에 사라졌다...`);
+      }
+      break;
+    case 'random_dmg':
+      if(target && target.alive){
+        const amt = e.min + rand(e.max-e.min+1);
+        applyDamageStandalone(state, owner, target, amt, `${card.name} 발동`, {pierce:e.pierce});
+      } else {
+        state.log.push(`⏰ ${card.name}이(가) 발동했지만 대상이 이미 없어서 허공에 사라졌다...`);
+      }
+      break;
+    case 'heal':
+      if(owner && owner.alive){
+        owner.hp = clamp(owner.hp+e.amount,0,owner.maxHp);
+        state.log.push(`⏰ ${card.name} 발동! ${owner.name} ${e.amount} 회복!`);
+      } else {
+        state.log.push(`⏰ ${card.name}이(가) 발동했지만 주인이 이미 없다...`);
+      }
+      break;
+    case 'random_heal':
+      if(owner && owner.alive){
+        const amt = e.min + rand(e.max-e.min+1);
+        owner.hp = clamp(owner.hp+amt,0,owner.maxHp);
+        state.log.push(`⏰ ${card.name} 발동! ${owner.name} ${amt} 회복!`);
+      }
+      break;
+    case 'aoe_dmg_others':
+      alive().filter(p=>!owner || p.id!==owner.id).forEach(p=>{
+        p.hp = clamp(p.hp-e.amount,0,p.maxHp); if(p.hp<=0) p.alive=false;
+      });
+      state.log.push(`⏰ ${card.name} 발동! ${owner?owner.name+' 외 ':''}전원 ${e.amount} 데미지!`);
+      break;
+    case 'aoe_heal_all':
+      alive().forEach(p=>{ p.hp = clamp(p.hp+e.amount,0,p.maxHp); });
+      state.log.push(`⏰ ${card.name} 발동! 생존자 전원 ${e.amount} 회복!`);
+      break;
+    case 'maxhp_buff':
+      if(owner && owner.alive){
+        owner.maxHp += e.amount;
+        state.log.push(`⏰ ${card.name} 발동! ${owner.name} 최대체력 +${e.amount}!`);
+      }
+      break;
+    default: break;
+  }
+}
+
+// ---------- 액션 전송 (호스트/클라 공용) ----------
+function dispatch(action){
+  if(isHost) processAction(action, null);
+  else if(hostConn){ try{ hostConn.send(action); }catch(e){ console.error('[dispatch]', e); } }
+}
+
+// ================= LOBBY =================
+function renderLobby(){
+  const me = room.players.find(p=>p.id===myId);
+  const isHostRoom = room.hostId === myId;
+  const allReady = room.players.length >= 2 && room.players.every(p=>p.ready);
+  app.innerHTML = `
+    ${connLostMsg ? `<div class="err" style="margin-bottom:10px;">${connLostMsg}</div>` : ''}
+    <div class="hero" style="padding-top:14px;">
+      <h1 class="display" style="font-size:32px;">대기실</h1>
+      <div class="room-code">${room.code}</div>
+      <p style="margin-top:8px;">이 코드를 친구에게 공유해줘!</p>
+    </div>
+    <div class="panel">
+      <h2>플레이어 (${room.players.length}/8)</h2>
+      <ul class="plist">
+        ${room.players.map(p=>`
+          <li>
+            <span>${p.id===room.hostId ? '<span class="badge host">방장</span>' : ''}${p.isBot ? '🤖 ' : ''}${escapeHtml(p.name)} ${p.id===myId?'(나)':''}</span>
+            <span style="display:flex; align-items:center; gap:6px;">
+              <span class="badge ${p.ready?'ready':'wait'}">${p.ready?'준비완료':'대기중'}</span>
+              ${isHostRoom && p.isBot ? `<button class="secondary" style="padding:4px 10px; font-size:12px;" data-remove-bot="${p.id}">✕</button>` : ''}
+            </span>
+          </li>
+        `).join('')}
+      </ul>
+      ${isHostRoom ? `<button class="full mt secondary" id="btnAddBot" ${room.players.length>=8?'disabled':''}>🤖 AI 추가</button>` : ''}
+      ${me ? `<button class="full mt ${me.ready?'secondary':'ok'}" id="btnReady">${me.ready ? '준비 취소' : '✅ 준비완료'}</button>` : ''}
+      ${isHostRoom ? `<button class="full mt" id="btnStart" ${allReady?'':'disabled'}>🚀 게임 시작 ${allReady?'':'(전원 준비 필요, 2인 이상)'}</button>` : `<div class="hint mt">방장이 게임을 시작할 때까지 기다려줘.</div>`}
+    </div>
+  `;
+  if(me) document.getElementById('btnReady').onclick = toggleReady;
+  if(isHostRoom){
+    document.getElementById('btnStart').onclick = startGame;
+    document.getElementById('btnAddBot').onclick = ()=> dispatch({ type:'addBot', id: myId });
+    document.querySelectorAll('[data-remove-bot]').forEach(el=>{
+      el.onclick = ()=> dispatch({ type:'removeBot', id: myId, botId: el.getAttribute('data-remove-bot') });
+    });
+  }
+}
+
+function toggleReady(){
+  dispatch({ type:'toggleReady', id: myId });
+}
+
+function startGame(){
+  dispatch({ type:'startGame', id: myId });
+}
+
+// ================= GAME =================
+function renderGame(){
+  if(room.phase === "ended"){ renderEnded(); return; }
+
+  const currentId = room.turnOrder[room.turnIndex];
+  const isMyTurn = currentId === myId;
+  const me = room.players.find(p=>p.id===myId);
+  const currentPlayer = room.players.find(p=>p.id===currentId);
+  const locked = !!room.pendingAttack;
+  const pa = room.pendingAttack;
+  const paActor = pa ? room.players.find(p=>p.id===pa.actorId) : null;
+  const paTarget = pa ? room.players.find(p=>p.id===pa.targetId) : null;
+
+  app.innerHTML = `
+    ${connLostMsg ? `<div class="err" style="margin-bottom:10px;">${connLostMsg}</div>` : ''}
+    ${locked
+      ? `<div class="reaction-lock">⚡ ${escapeHtml(paActor?paActor.name:'?')}의 [${CARDS[pa.cardId].name}]! ${escapeHtml(paTarget?paTarget.name:'?')}이(가) 반응 중...</div>`
+      : `<div class="turn-banner">${isMyTurn ? '🔥 지금 당신의 턴!' : `⏳ ${escapeHtml(currentPlayer? currentPlayer.name:'?')}님의 턴...`}</div>`
+    }
+    ${room.installs && room.installs.length ? `
+      <div class="install-note">⏰ 설치된 장치: ${room.installs.map(inst=>{
+        const ic = CARDS[inst.cardId];
+        const owner = room.players.find(p=>p.id===inst.ownerId);
+        return `${ic.emoji}${ic.name}(${owner?escapeHtml(owner.name):'?'}, ${inst.turnsLeft}턴 후)`;
+      }).join(' · ')}</div>
+    ` : ''}
+    <div class="field">
+      ${room.players.map(p=>`
+        <div class="pcard ${p.alive?'':'dead'} ${p.id===myId?'me':''}">
+          <div class="name">${p.alive? '': '💀'} ${p.isBot?'🤖 ':''}${escapeHtml(p.name)} ${p.id===currentId && p.alive ? '👉' : ''}</div>
+          <div class="hpbar"><div class="hpfill" style="width:${clamp(p.hp,0,p.maxHp)/p.maxHp*100}%"></div></div>
+          <div class="hptext">${clamp(p.hp,0,p.maxHp)} / ${p.maxHp} HP</div>
+          ${Object.keys(p.status||{}).length ? Object.keys(p.status).map(s=>`<span class="status-tag">${statusLabel(s)}</span>`).join('') : ''}
+        </div>
+      `).join('')}
+    </div>
+    <div class="log" id="logBox">
+      ${room.log.slice(-40).map(l=>`<div>${escapeHtml(l)}</div>`).join('')}
+    </div>
+    ${me && me.alive ? `
+      <h2 style="font-size:15px; margin:0 0 8px;">내 손패</h2>
+      <div class="hand" id="handBox">
+        ${me.hand.map((cid,idx)=>{
+          const c = CARDS[cid];
+          const extraClass = c.rare ? 'rare' : (c.install ? 'install' : (c.instant ? 'instant' : ''));
+          const playable = isMyTurn && !locked && !c.instant;
+          return `<div class="card ${playable?'':'disabled'} ${extraClass}" data-idx="${idx}">
+            <div class="emoji">${c.emoji}</div>
+            <div class="cname">${c.name}</div>
+            <div class="cdesc">${c.desc}</div>
+            ${c.instant ? `<div class="status-tag">⚡ 반응 전용</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    ` : (me ? `<div class="waiting-note">💀 당신은 탈락했어요. 관전 모드입니다.</div>` : '')}
+    <div class="footer-note">방 코드: ${room.code} · 나: ${escapeHtml(myName)}</div>
+  `;
+  const logBox = document.getElementById('logBox');
+  if(logBox) logBox.scrollTop = logBox.scrollHeight;
+
+  if(me && me.alive && isMyTurn && !locked){
+    document.querySelectorAll('#handBox .card').forEach(el=>{
+      const idx = parseInt(el.getAttribute('data-idx'));
+      const cardId = me.hand[idx];
+      if(CARDS[cardId].instant) return; // 반응 전용 카드는 평소엔 클릭 불가
+      el.onclick = ()=>{ openCardResolve(cardId, idx); };
+    });
+  }
+
+  if(pa && pa.targetId === myId && shownReactionFor !== pa.id){
+    shownReactionFor = pa.id;
+    showReactionModal(pa);
+  }
+}
+
+function statusLabel(s){
+  const map = { skip_turn:"턴 스킵 예정", shield_half:"방어중", extra_turn:"연속턴 예정", cursed_double_next_attack:"저주(공격2배)", mirror_reflect:"반사막", dodge:"회피 태세", frozen_next_card:"빙결(다음 카드 무효)", shield_full:"철벽 방어중", weakened_next_attack:"기력저하(공격 절반)", counter_heal_pending:"즉시회복 대기" };
+  return map[s] || s;
+}
+
+function showReactionModal(pa){
+  const me = room.players.find(p=>p.id===myId);
+  if(!me) return;
+  const attacker = room.players.find(p=>p.id===pa.actorId);
+  const instantCards = me.hand.map((cid,idx)=>({cid,idx})).filter(x=>CARDS[x.cid] && CARDS[x.cid].instant);
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h2 style="margin-top:0;">⚡ 공격당함!</h2>
+      <p style="color:var(--text-dim); margin-top:-8px;">${escapeHtml(attacker?attacker.name:'?')}이(가) [${CARDS[pa.cardId].name}]을(를) 사용했어! 8초 안에 반응할래?</p>
+      ${instantCards.map(x=>`<button class="target-btn" data-cid="${x.cid}"><span>${CARDS[x.cid].emoji} ${CARDS[x.cid].name}</span></button>`).join('')}
+      <button class="full secondary mt" id="btnNoReact">🤷 그냥 맞기</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.querySelectorAll('.target-btn').forEach(b=>{
+    b.onclick = ()=>{
+      const cid = b.getAttribute('data-cid');
+      document.body.removeChild(overlay);
+      dispatch({ type:'react', id: myId, reactionCardId: cid });
+    };
+  });
+  document.getElementById('btnNoReact').onclick = ()=>{
+    document.body.removeChild(overlay);
+    dispatch({ type:'react', id: myId, reactionCardId: null });
+  };
+}
+
+function renderEnded(){
+  const winner = room.players.find(p=>p.id===room.winner);
+  app.innerHTML = `
+    <div class="end-banner">
+      <div style="font-size:60px;">🏆</div>
+      <h2 class="display">${winner? escapeHtml(winner.name)+'님 승리!' : '무승부'}</h2>
+      <p style="color:var(--text-dim);">카오스 속에서 살아남았다!</p>
+    </div>
+    <div class="log">${room.log.slice(-30).map(l=>`<div>${escapeHtml(l)}</div>`).join('')}</div>
+    <button class="full mt" id="btnHome">🏠 홈으로</button>
+  `;
+  document.getElementById('btnHome').onclick = ()=>{
+    cleanupConnection();
+    room=null; roomCode=""; nameInput=""; joinCodeInput=""; connLostMsg=""; uiError=""; screen="home"; render();
+  };
+}
+
+function cleanupConnection(){
+  try{ hostConnections.forEach(c=>c.close()); }catch(e){}
+  hostConnections = [];
+  try{ if(hostConn) hostConn.close(); }catch(e){}
+  hostConn = null;
+  try{ if(peer) peer.destroy(); }catch(e){}
+  peer = null;
+  isHost = false;
+  if(pendingAttackTimer){ clearTimeout(pendingAttackTimer); pendingAttackTimer = null; }
+  if(botTurnTimer){ clearTimeout(botTurnTimer); botTurnTimer = null; }
+  shownReactionFor = null;
+}
+
+// ---------- 카드 사용 흐름 ----------
+function openCardResolve(cardId, handIdx){
+  const c = CARDS[cardId];
+  const alivePlayers = room.players.filter(p=>p.alive);
+  const enemies = alivePlayers.filter(p=>p.id!==myId);
+
+  if(c.choices){
+    showChoiceModal(c, cardId, handIdx, enemies);
+    return;
+  }
+  if(c.target === "enemy"){
+    if(enemies.length === 0){ playCard(cardId, handIdx, null); return; }
+    if(enemies.length === 1){ playCard(cardId, handIdx, enemies[0].id); return; }
+    showTargetModal(c, cardId, enemies, handIdx);
+    return;
+  }
+  // self / all / random / none / install 은 즉시 처리
+  playCard(cardId, handIdx, null);
+}
+
+function showChoiceModal(c, cardId, handIdx, enemies){
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h2 style="margin-top:0;">${c.emoji} ${c.name} — 효과 선택</h2>
+      ${c.choices.map(ch=>`<button class="target-btn" data-id="${ch.id}"><span>${ch.label}</span></button>`).join('')}
+      <button class="full secondary mt" id="btnCancel">취소</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.querySelectorAll('.target-btn').forEach(b=>{
+    b.onclick = ()=>{
+      const choiceId = b.getAttribute('data-id');
+      const choice = c.choices.find(ch=>ch.id===choiceId);
+      document.body.removeChild(overlay);
+      if(choice.kind === 'attack'){
+        if(enemies.length === 0){ playCard(cardId, handIdx, null, choiceId); return; }
+        if(enemies.length === 1){ playCard(cardId, handIdx, enemies[0].id, choiceId); return; }
+        showTargetModal(c, cardId, enemies, handIdx, choiceId);
+        return;
+      }
+      playCard(cardId, handIdx, null, choiceId);
+    };
+  });
+  document.getElementById('btnCancel').onclick = ()=> document.body.removeChild(overlay);
+}
+
+function showTargetModal(c, cardId, enemies, handIdx, choiceId){
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h2 style="margin-top:0;">${c.emoji} ${c.name} — 대상 선택</h2>
+      ${enemies.map(e=>`<button class="target-btn" data-id="${e.id}"><span>${escapeHtml(e.name)}</span><span>${e.hp} HP</span></button>`).join('')}
+      <button class="full secondary mt" id="btnCancel">취소</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.querySelectorAll('.target-btn').forEach(b=>{
+    b.onclick = ()=>{
+      const tid = b.getAttribute('data-id');
+      document.body.removeChild(overlay);
+      playCard(cardId, handIdx, tid, choiceId);
+    };
+  });
+  document.getElementById('btnCancel').onclick = ()=> document.body.removeChild(overlay);
+}
+
+function playCard(cardId, handIdx, targetId, choiceId){
+  const currentId = room.turnOrder[room.turnIndex];
+  if(currentId !== myId) return; // 이미 턴이 넘어감
+  dispatch({ type:'playCard', id: myId, cardId, handIdx, targetId, choiceId });
+}
+
+function advanceTurn(state, actor){
+  if(actor.status.extra_turn){
+    delete actor.status.extra_turn;
+    state.log.push(`🔁 ${actor.name}님이 타임루프로 한 턴 더!`);
+    return; // 턴 유지
+  }
+  let next = state.turnIndex;
+  for(let i=0;i<state.turnOrder.length;i++){
+    next = (next+1) % state.turnOrder.length;
+    const p = state.players.find(x=>x.id===state.turnOrder[next]);
+    if(p.alive){
+      if(p.status.skip_turn){
+        delete p.status.skip_turn;
+        state.log.push(`😵 ${p.name}님은 이번 턴을 스킵!`);
+        continue;
+      }
+      state.turnIndex = next;
+      return;
+    }
+  }
+}
+
+// ---------- 카드 효과 처리 ----------
+function resolveEffect(state, actor, cardId, targetId, choiceId){
+  const c = CARDS[cardId];
+  const target = targetId ? state.players.find(p=>p.id===targetId) : null;
+  const alive = ()=> state.players.filter(p=>p.alive);
+
+  if(actor.status.frozen_next_card){
+    delete actor.status.frozen_next_card;
+    state.log.push(`🧊 ${actor.name}이(가) 얼어붙어서 [${c.name}] 카드가 무효화됐다!`);
+    state.lastPlayed = { cardId, actorId: actor.id, targetId: target ? target.id : null, choiceId: choiceId||null };
+    return;
+  }
+
+  // ---- 설치형 카드: 즉시 발동하지 않고 타이머 등록 ----
+  if(c.install){
+    if(!state.installs) state.installs = [];
+    state.installs.push({ cardId, ownerId: actor.id, targetId: target ? target.id : null, turnsLeft: c.install });
+    state.log.push(`⏰ ${actor.name}이(가) [${c.name}]을(를) 설치했다! ${c.install}턴 후 발동!`);
+    state.lastPlayed = { cardId, actorId: actor.id, targetId: target ? target.id : null, choiceId: choiceId||null };
+    return;
+  }
+
+  function dealDamage(target, amount, sourceName, opts){
+    opts = opts || {};
+    let dmg = amount;
+    if(target.status.dodge){
+      delete target.status.dodge;
+      state.log.push(`🌫️ ${target.name}이(가) 홀연히 사라져 ${sourceName}의 공격을 완전히 피했다!`);
+      return;
+    }
+    if(target.status.shield_full){
+      delete target.status.shield_full;
+      state.log.push(`🧱 ${target.name}의 철벽 방어가 ${sourceName}의 공격을 완전히 막았다!`);
+      return;
+    }
+    if(target.status.shield_half && !opts.pierce){ dmg = Math.ceil(dmg/2); delete target.status.shield_half; }
+    if(target.status.mirror_reflect){
+      delete target.status.mirror_reflect;
+      target.hp = clamp(target.hp, 0, target.maxHp);
+      actor.hp = clamp(actor.hp - dmg, 0, actor.maxHp);
+      state.log.push(`🪞 ${target.name}의 거울이 ${sourceName}의 공격(${dmg})을 반사! ${actor.name}이(가) 대신 맞음.`);
+      if(actor.hp<=0) actor.alive=false;
+      return;
+    }
+    target.hp = clamp(target.hp - dmg, 0, target.maxHp);
+    state.log.push(`💥 ${sourceName} → ${target.name}에게 ${dmg} 데미지!`);
+    if(target.hp<=0) target.alive=false;
+    if(target.status.counter_heal_pending){
+      delete target.status.counter_heal_pending;
+      if(target.alive && dmg>0){
+        target.hp = clamp(target.hp+dmg,0,target.maxHp);
+        state.log.push(`💊⚡ ${target.name}이(가) 즉시 회복으로 ${dmg}만큼 되돌려 회복했다!`);
+      }
+    }
+  }
+
+  function attackDamage(base){
+    let d = base;
+    if(actor.status.cursed_double_next_attack){ d*=2; delete actor.status.cursed_double_next_attack; state.log.push(`💌 저주 발동! 피해 2배!`); }
+    if(actor.status.weakened_next_attack){ d = Math.ceil(d/2); delete actor.status.weakened_next_attack; state.log.push(`🫠 기력 저하로 피해가 절반이 됐다!`); }
+    return d;
+  }
+
+  // ---- 선택형 카드: 둘 중 고른 효과만 발동 ----
+  if(c.choices){
+    const choice = c.choices.find(ch=>ch.id===choiceId) || c.choices[0];
+    if(choice.kind === 'heal'){
+      actor.hp = clamp(actor.hp+choice.amount,0,actor.maxHp);
+      state.log.push(`${c.emoji} ${actor.name}이(가) [${c.name}] - ${choice.label} 선택! ${choice.amount} 회복!`);
+    } else if(choice.kind === 'attack'){
+      dealDamage(target, attackDamage(choice.amount), actor.name+`의 [${c.name}]`);
+    } else if(choice.kind === 'defend'){
+      actor.status.shield_half = true;
+      state.log.push(`${c.emoji} ${actor.name}이(가) [${c.name}] - ${choice.label} 선택!`);
+    }
+    state.lastPlayed = { cardId, actorId: actor.id, targetId: target ? target.id : null, choiceId: choiceId||null };
+    return;
+  }
+
+  // ---- 범용 카드 엔진: 단순 수치형 카드는 스위치 케이스 없이 여기서 처리 ----
+  if(c.gen){
+    const g = c.gen;
+    switch(g.type){
+      case 'dmg':
+        dealDamage(target, attackDamage(g.amount), actor.name);
+        break;
+      case 'dmg_recoil':
+        dealDamage(target, attackDamage(g.amount), actor.name);
+        actor.hp = clamp(actor.hp-g.recoil,0,actor.maxHp);
+        if(actor.hp<=0) actor.alive=false;
+        state.log.push(`${c.emoji} ${actor.name}이(가) 반동으로 ${g.recoil} 데미지를 입었다!`);
+        break;
+      case 'dmg_lifesteal': {
+        const before = target.hp;
+        dealDamage(target, g.amount, actor.name);
+        const dealt = before - target.hp;
+        if(dealt > 0){ actor.hp = clamp(actor.hp+dealt,0,actor.maxHp); state.log.push(`${c.emoji} ${actor.name}이(가) ${dealt} 흡혈!`); }
+        break;
+      }
+      case 'dmg_self_heal':
+        dealDamage(target, attackDamage(g.amount), actor.name);
+        actor.hp = clamp(actor.hp+g.heal,0,actor.maxHp);
+        state.log.push(`${c.emoji} ${actor.name} 자신도 ${g.heal} 회복!`);
+        break;
+      case 'heal':
+        actor.hp = clamp(actor.hp+g.amount,0,actor.maxHp);
+        state.log.push(`${c.emoji} ${actor.name}이(가) ${g.amount} 회복!`);
+        break;
+      case 'random_dmg': {
+        const amt = g.min + rand(g.max-g.min+1);
+        dealDamage(target, amt, actor.name);
+        break;
+      }
+      case 'random_heal': {
+        const amt = g.min + rand(g.max-g.min+1);
+        actor.hp = clamp(actor.hp+amt,0,actor.maxHp);
+        state.log.push(`${c.emoji} ${actor.name}이(가) ${amt} 회복!`);
+        break;
+      }
+      case 'aoe_dmg_others':
+        alive().filter(p=>p.id!==actor.id).forEach(p=>{ p.hp=clamp(p.hp-g.amount,0,p.maxHp); if(p.hp<=0) p.alive=false; });
+        state.log.push(`${c.emoji} ${actor.name} 외 전원 ${g.amount} 데미지!`);
+        break;
+      case 'aoe_dmg_all':
+        alive().forEach(p=>{ p.hp=clamp(p.hp-g.amount,0,p.maxHp); if(p.hp<=0) p.alive=false; });
+        state.log.push(`${c.emoji} 생존자 전원 ${g.amount} 데미지! (나 포함)`);
+        break;
+      case 'aoe_heal_all':
+        alive().forEach(p=>{ p.hp=clamp(p.hp+g.amount,0,p.maxHp); });
+        state.log.push(`${c.emoji} 생존자 전원 ${g.amount} 회복!`);
+        break;
+      case 'aoe_heal_others':
+        alive().filter(p=>p.id!==actor.id).forEach(p=>{ p.hp=clamp(p.hp+g.amount,0,p.maxHp); });
+        state.log.push(`${c.emoji} ${actor.name} 외 전원 ${g.amount} 회복!`);
+        break;
+      case 'self_shield_half':
+        actor.status.shield_half = true;
+        state.log.push(`${c.emoji} ${actor.name}이(가) 방어 태세!`);
+        break;
+      case 'self_shield_full':
+        actor.status.shield_full = true;
+        state.log.push(`${c.emoji} ${actor.name}이(가) 완전 방어 태세!`);
+        break;
+      case 'self_maxhp_buff':
+        actor.maxHp += g.amount;
+        state.log.push(`${c.emoji} ${actor.name} 최대체력 +${g.amount}!`);
+        break;
+      case 'self_maxhp_buff_heal':
+        actor.maxHp += g.buff;
+        actor.hp = clamp(actor.hp+g.heal,0,actor.maxHp);
+        state.log.push(`${c.emoji} ${actor.name} 최대체력 +${g.buff}, ${g.heal} 회복!`);
+        break;
+      case 'target_skip':
+        target.status.skip_turn = true;
+        state.log.push(`${c.emoji} ${target.name} 다음 턴 스킵!`);
+        break;
+      case 'target_weaken':
+        target.status.weakened_next_attack = true;
+        state.log.push(`${c.emoji} ${target.name}에게 기력 저하 저주!`);
+        break;
+      case 'target_freeze':
+        target.status.frozen_next_card = true;
+        state.log.push(`${c.emoji} ${target.name} 빙결! 다음 카드 무효화 예정!`);
+        break;
+      case 'self_dodge':
+        actor.status.dodge = true;
+        state.log.push(`${c.emoji} ${actor.name}이(가) 회피 태세!`);
+        break;
+      case 'hp_swap': {
+        const t = actor.hp; actor.hp = clamp(target.hp,0,actor.maxHp); target.hp = clamp(t,0,target.maxHp);
+        if(actor.hp<=0) actor.alive=false; if(target.hp<=0) target.alive=false;
+        state.log.push(`${c.emoji} ${actor.name}과 ${target.name}의 체력이 뒤바뀌었다!`);
+        break;
+      }
+      case 'maxhp_swap': {
+        const t = actor.maxHp; actor.maxHp = target.maxHp; target.maxHp = t;
+        actor.hp = clamp(actor.hp,0,actor.maxHp); target.hp = clamp(target.hp,0,target.maxHp);
+        state.log.push(`${c.emoji} ${actor.name}과 ${target.name}의 최대체력이 뒤바뀌었다!`);
+        break;
+      }
+      case 'draw_extra':
+        for(let i=0;i<g.amount;i++) actor.hand.push(randomCard());
+        state.log.push(`${c.emoji} ${actor.name}이(가) 카드 ${g.amount}장을 더 뽑았다!`);
+        break;
+      case 'coin_self':
+        if(rand(2)===0){ actor.hp = clamp(actor.hp+g.amount,0,actor.maxHp); state.log.push(`${c.emoji} 대박! ${actor.name} ${g.amount} 회복!`); }
+        else { actor.hp = clamp(actor.hp-g.amount,0,actor.maxHp); if(actor.hp<=0) actor.alive=false; state.log.push(`${c.emoji} 꽝! ${actor.name} ${g.amount} 자해!`); }
+        break;
+      case 'coin_target':
+        if(rand(2)===0){ dealDamage(target, g.amount, actor.name); }
+        else { target.hp = clamp(target.hp+g.amount,0,target.maxHp); state.log.push(`${c.emoji} ${target.name} ${g.amount} 회복! (의도치 않은 선물)`); }
+        break;
+      case 'true_dmg':
+        target.hp = clamp(target.hp-g.amount,0,target.maxHp);
+        state.log.push(`${c.emoji} ${target.name}에게 ${g.amount} 데미지! (모든 방어 무시)`);
+        if(target.hp<=0) target.alive=false;
+        break;
+      case 'aoe_true_dmg_others':
+        alive().filter(p=>p.id!==actor.id).forEach(p=>{ p.hp=clamp(p.hp-g.amount,0,p.maxHp); if(p.hp<=0) p.alive=false; });
+        state.log.push(`${c.emoji} ${actor.name} 외 전원 ${g.amount} 데미지! (모든 방어 무시)`);
+        break;
+      case 'instant_kill':
+        target.hp = 0; target.alive = false;
+        state.log.push(`${c.emoji} ${target.name}이(가) 즉시 탈락했다!`);
+        break;
+      case 'shuffle_hp': {
+        const pool = alive();
+        const hps = pool.map(p=>p.hp);
+        for(let i=hps.length-1;i>0;i--){ const j=rand(i+1); const t=hps[i]; hps[i]=hps[j]; hps[j]=t; }
+        pool.forEach((p,i)=>{ p.hp = clamp(hps[i],0,p.maxHp); if(p.hp<=0) p.alive=false; });
+        state.log.push(`${c.emoji} 생존자 전원의 체력이 완전히 뒤섞였다!`);
+        break;
+      }
+      case 'full_heal':
+        actor.hp = actor.maxHp;
+        state.log.push(`${c.emoji} ${actor.name}이(가) 체력을 완전히 회복했다!`);
+        break;
+      case 'hp_equalize': {
+        const pool = alive();
+        const avg = Math.floor(pool.reduce((s,p)=>s+p.hp,0)/pool.length);
+        pool.forEach(p=>{ p.hp = clamp(avg,0,p.maxHp); if(p.hp<=0) p.alive=false; });
+        state.log.push(`${c.emoji} 생존자 전원의 체력이 평균값(${avg})으로 균등해졌다!`);
+        break;
+      }
+      default: break;
+    }
+    state.lastPlayed = { cardId, actorId: actor.id, targetId: target ? target.id : null, choiceId: choiceId||null };
+    return;
+  }
+
+  switch(cardId){
+    case "attack_basic": {
+      dealDamage(target, attackDamage(15), actor.name);
+      break;
+    }
+    case "fierce_strike": {
+      dealDamage(target, attackDamage(20), actor.name);
+      break;
+    }
+    case "precise_shot": {
+      dealDamage(target, attackDamage(12), actor.name+"의 정밀 사격", {pierce:true});
+      break;
+    }
+    case "big_heal": {
+      actor.hp = clamp(actor.hp+25,0,actor.maxHp);
+      state.log.push(`🧪 ${actor.name}이(가) 25 회복!`);
+      break;
+    }
+    case "full_guard": {
+      actor.status.shield_full = true;
+      state.log.push(`🧱 ${actor.name}이(가) 철벽 방어 태세!`);
+      break;
+    }
+    case "triple_slash": {
+      dealDamage(target, attackDamage(6), actor.name);
+      if(target.alive) dealDamage(target, 6, actor.name);
+      if(target.alive) dealDamage(target, 6, actor.name);
+      break;
+    }
+    case "crit_stab": {
+      dealDamage(target, attackDamage(22), actor.name);
+      break;
+    }
+    case "bandage": {
+      actor.hp = clamp(actor.hp+8,0,actor.maxHp);
+      actor.status.shield_half = true;
+      state.log.push(`🩹 ${actor.name}이(가) 붕대를 감았다! 8 회복 + 다음 피해 절반.`);
+      break;
+    }
+    case "power_smash": {
+      dealDamage(target, attackDamage(28), actor.name);
+      break;
+    }
+    case "double_attack": {
+      dealDamage(target, 8, actor.name);
+      if(target.alive) dealDamage(target, 8, actor.name);
+      break;
+    }
+    case "heal_basic": {
+      actor.hp = clamp(actor.hp+12, 0, actor.maxHp);
+      state.log.push(`💊 ${actor.name}이(가) 12 회복!`);
+      break;
+    }
+    case "defend": {
+      actor.status.shield_half = true;
+      state.log.push(`🛡️ ${actor.name}이(가) 방어 자세!`);
+      break;
+    }
+    case "potato_100": case "banana_peel": {
+      target.status.skip_turn = true;
+      state.log.push(`${cardId==='potato_100'?'🍠':'🍌'} ${target.name}이(가) ${cardId==='potato_100'?'체해서':'미끄러져서'} 다음 턴 스킵!`);
+      break;
+    }
+    case "bbq_party": {
+      actor.maxHp += 10; actor.hp = clamp(actor.hp+15, 0, actor.maxHp);
+      state.log.push(`🥓 ${actor.name}의 삼겹살 회식! 최대체력 +10, 15 회복!`);
+      break;
+    }
+    case "conservation": {
+      const sum = actor.hp + target.hp;
+      const half = Math.floor(sum/2);
+      actor.hp = clamp(half,0,actor.maxHp); target.hp = clamp(sum-half,0,target.maxHp);
+      state.log.push(`⚖️ ${actor.name}과 ${target.name}의 체력이 반씩 나뉘었다! (${actor.hp} / ${target.hp})`);
+      if(actor.hp<=0) actor.alive=false;
+      if(target.hp<=0) target.alive=false;
+      break;
+    }
+    case "yabawi": {
+      const t = actor.hp; actor.hp = clamp(target.hp,0,actor.maxHp); target.hp = clamp(t,0,target.maxHp);
+      state.log.push(`🎩 야바위! ${actor.name}과 ${target.name}의 체력이 바뀌었다!`);
+      if(actor.hp<=0) actor.alive=false;
+      if(target.hp<=0) target.alive=false;
+      break;
+    }
+    case "copy_machine": {
+      if(!state.lastPlayed || state.lastPlayed.actorId===actor.id){
+        state.log.push(`🖨️ 복사할 카드가 없어서 헛돌았다...`);
+        break;
+      }
+      const lp = state.lastPlayed;
+      const origCard = CARDS[lp.cardId];
+      let copyTargetId = null;
+      if(lp.targetId){
+        let ct = state.players.find(p=>p.id===lp.targetId && p.alive);
+        if(!ct){
+          const enemies = alive().filter(p=>p.id!==actor.id);
+          ct = enemies.length ? pick(enemies) : null;
+        }
+        const neededTarget = origCard.target === 'enemy' || (origCard.choices && lp.choiceId && (origCard.choices.find(ch=>ch.id===lp.choiceId)||{}).kind==='attack');
+        if(!ct && neededTarget){
+          state.log.push(`🖨️ 복사하려 했지만 대상이 없어서 헛돌았다...`);
+          break;
+        }
+        copyTargetId = ct ? ct.id : null;
+      }
+      state.log.push(`🖨️ ${actor.name}이(가) [${origCard.name}]을 복사!`);
+      resolveEffect(state, actor, lp.cardId, copyTargetId, lp.choiceId);
+      return; // lastPlayed 갱신 방지 위해 바로 리턴
+    }
+    case "fart_bomb": {
+      alive().filter(p=>p.id!==actor.id).forEach(p=>{
+        p.hp = clamp(p.hp-5,0,p.maxHp); if(p.hp<=0) p.alive=false;
+      });
+      state.log.push(`💨 ${actor.name}의 방귀 폭탄! 나 빼고 전원 5 데미지!`);
+      break;
+    }
+    case "lotto": {
+      const amt = 1+rand(30);
+      actor.hp = clamp(actor.hp+amt,0,actor.maxHp);
+      state.log.push(`🎰 복권 당첨! ${actor.name} ${amt} 회복!`);
+      break;
+    }
+    case "curse_doll": {
+      const amt = 1+rand(30);
+      dealDamage(target, amt, actor.name+"의 저주인형");
+      break;
+    }
+    case "infinite_power": {
+      actor.hand.push(randomCard(), randomCard());
+      state.log.push(`🔋 ${actor.name}이(가) 카드 2장 추가 획득!`);
+      break;
+    }
+    case "time_loop": {
+      actor.status.extra_turn = true;
+      state.log.push(`🔁 ${actor.name}의 타임루프! 턴이 끝나면 한 번 더!`);
+      break;
+    }
+    case "lucky_letter": {
+      target.status.cursed_double_next_attack = true;
+      state.log.push(`💌 ${target.name}에게 행운의 편지 저주 부여! 다음 공격이 2배로...`);
+      break;
+    }
+    case "bomb_pass": {
+      const pool = alive();
+      const victim = pick(pool);
+      victim.hp = clamp(victim.hp-20,0,victim.maxHp);
+      if(victim.hp<=0) victim.alive=false;
+      state.log.push(`💣 ${actor.name}이(가) 던진 폭탄이 ${victim.name===actor.name?'자기 자신':victim.name}에게 터졌다! (-20)`);
+      break;
+    }
+    case "mirror": {
+      actor.status.mirror_reflect = true;
+      state.log.push(`🪞 ${actor.name}이(가) 거울 반사막을 세웠다!`);
+      break;
+    }
+    case "chicken": {
+      actor.hp = clamp(actor.hp+20,0,actor.maxHp);
+      const others = alive().filter(p=>p.id!==actor.id);
+      if(others.length){ const o = pick(others); o.hp = clamp(o.hp+5,0,o.maxHp); state.log.push(`🍗 ${actor.name}의 치킨 배달! 본인 20 회복, ${o.name} 5 회복!`); }
+      else { state.log.push(`🍗 ${actor.name}이(가) 치킨을 혼자 다 먹었다! 20 회복!`); }
+      break;
+    }
+    case "group_photo": {
+      alive().forEach(p=>{ p.hp = clamp(p.hp+5,0,p.maxHp); });
+      state.log.push(`📸 단체사진! 생존자 전원 5 회복!`);
+      break;
+    }
+    case "reverse_card": {
+      const pool = alive();
+      if(pool.length>=2){
+        const a = pick(pool); let b = pick(pool); let guard=0;
+        while(b.id===a.id && guard<10){ b=pick(pool); guard++; }
+        const t=a.hp; a.hp=clamp(b.hp,0,a.maxHp); b.hp=clamp(t,0,b.maxHp);
+        if(a.hp<=0) a.alive=false; if(b.hp<=0) b.alive=false;
+        state.log.push(`🔃 카드 뒤집기! ${a.name}과 ${b.name}의 체력이 무작위로 뒤바뀌었다!`);
+      } else {
+        state.log.push(`🔃 뒤집을 상대가 없어서 헛돌았다...`);
+      }
+      break;
+    }
+    case "golden_time": {
+      if(actor.hp < 30){ actor.hp = clamp(actor.hp+30,0,actor.maxHp); state.log.push(`⏳ 황금시간 대박! ${actor.name} 30 회복!`); }
+      else { actor.hp = clamp(actor.hp+5,0,actor.maxHp); state.log.push(`⏳ 황금시간... 별거 없이 5 회복.`); }
+      break;
+    }
+    case "zombie_bite": {
+      const before = target.hp;
+      dealDamage(target, 10, actor.name+"의 좀비 물림");
+      const actualDmg = before - target.hp;
+      if(actualDmg > 0){ actor.hp = clamp(actor.hp+actualDmg,0,actor.maxHp); state.log.push(`🧟 ${actor.name}이(가) ${actualDmg} 흡혈 회복!`); }
+      break;
+    }
+    case "ice_tag": {
+      target.status.frozen_next_card = true;
+      state.log.push(`🧊 ${actor.name}이(가) ${target.name}을(를) 얼려버렸다! 다음 카드 무효화 예정.`);
+      break;
+    }
+    case "vanish": {
+      actor.status.dodge = true;
+      state.log.push(`🌫️ ${actor.name}이(가) 홀연히 사라질 준비를 했다...`);
+      break;
+    }
+    case "hand_reset": {
+      actor.hand = drawHand(actor.hand.length || 5);
+      state.log.push(`🔄 ${actor.name}이(가) 손패를 전부 새로 갈아엎었다!`);
+      break;
+    }
+    case "noodle_swap": {
+      const tmp = actor.maxHp; actor.maxHp = target.maxHp; target.maxHp = tmp;
+      actor.hp = clamp(actor.hp,0,actor.maxHp); target.hp = clamp(target.hp,0,target.maxHp);
+      state.log.push(`🍜 ${actor.name}과 ${target.name}의 최대체력이 반반 뒤바뀌었다!`);
+      if(actor.hp<=0) actor.alive=false;
+      if(target.hp<=0) target.alive=false;
+      break;
+    }
+    case "blackout": {
+      state.players.forEach(p=>{ p.status = {}; });
+      state.log.push(`⚡ 정전! 모든 플레이어의 상태효과가 초기화됐다!`);
+      break;
+    }
+    case "rain_shower": {
+      alive().forEach(p=>{
+        const amt = 1+rand(10);
+        dealDamage(p, amt, "소나기");
+      });
+      state.log.push(`🌧️ 소나기가 전장을 휩쓸었다!`);
+      break;
+    }
+    case "lucky_box": {
+      if(rand(2)===0){ actor.hp = clamp(actor.hp+20,0,actor.maxHp); state.log.push(`📦 랜덤박스 대박! ${actor.name} 20 회복!`); }
+      else { actor.hp = clamp(actor.hp-10,0,actor.maxHp); if(actor.hp<=0) actor.alive=false; state.log.push(`📦 랜덤박스 꽝... ${actor.name} 10 자해 데미지!`); }
+      break;
+    }
+    case "dark_contract": {
+      actor.hp = clamp(actor.hp-10,0,actor.maxHp); if(actor.hp<=0) actor.alive=false;
+      dealDamage(target, 30, actor.name+"의 흑마법 계약");
+      state.log.push(`😈 ${actor.name}이(가) 계약의 대가로 10 데미지를 치렀다!`);
+      break;
+    }
+    case "escape_room_fail": {
+      actor.status.skip_turn = true;
+      actor.hand.push(randomCard(), randomCard(), randomCard());
+      state.log.push(`🚪 ${actor.name}의 방탈출 실패! 다음 턴 스킵 대신 카드 3장 획득!`);
+      break;
+    }
+    case "growth_potion": {
+      actor.maxHp += 20;
+      state.log.push(`🌱 ${actor.name}의 최대체력이 20 증가했다!`);
+      break;
+    }
+    case "steal_card": {
+      if(target.hand.length === 0){ state.log.push(`🥷 훔칠 카드가 없었다...`); break; }
+      const idx = rand(target.hand.length);
+      const stolen = target.hand[idx];
+      target.hand[idx] = randomCard();
+      actor.hand.push(stolen);
+      state.log.push(`🥷 ${actor.name}이(가) ${target.name}의 [${CARDS[stolen].name}] 카드를 훔쳤다!`);
+      break;
+    }
+    case "prayer": {
+      if(rand(10) < 3){ actor.hp = clamp(actor.hp+25,0,actor.maxHp); state.log.push(`🙏 ${actor.name}의 기도가 하늘에 닿았다! 25 회복!`); }
+      else { state.log.push(`🙏 ${actor.name}이(가) 기도했지만... 아무 일도 일어나지 않았다.`); }
+      break;
+    }
+    case "roulette": {
+      const r = rand(3);
+      if(r===0){ dealDamage(target, 10, actor.name+"의 도시전설 룰렛"); }
+      else if(r===1){ actor.hp = clamp(actor.hp+10,0,actor.maxHp); state.log.push(`🎡 룰렛 결과: ${actor.name} 10 회복!`); }
+      else { const t=actor.hp; actor.hp=clamp(target.hp,0,actor.maxHp); target.hp=clamp(t,0,target.maxHp); state.log.push(`🎡 룰렛 결과: ${actor.name}과 ${target.name}의 체력 교환!`); if(actor.hp<=0)actor.alive=false; if(target.hp<=0)target.alive=false; }
+      break;
+    }
+    case "domino": {
+      let killedOne = false;
+      alive().filter(p=>p.id!==actor.id).forEach(p=>{
+        p.hp = clamp(p.hp-6,0,p.maxHp);
+        if(p.hp<=0){ p.alive=false; killedOne = true; }
+      });
+      state.log.push(`🁣 도미노가 쓰러지며 전원 6 데미지!`);
+      if(killedOne){ actor.hp = clamp(actor.hp+15,0,actor.maxHp); state.log.push(`🁣 도미노로 쓰러진 자가 있어 ${actor.name} 15 회복!`); }
+      break;
+    }
+    case "risky_strike": {
+      dealDamage(target, 25, actor.name+"의 리스크 공격");
+      actor.hp = clamp(actor.hp-5,0,actor.maxHp);
+      if(actor.hp<=0) actor.alive=false;
+      state.log.push(`🎲 ${actor.name}이(가) 반동으로 5 데미지를 입었다!`);
+      break;
+    }
+    case "fortune_cookie": {
+      const fortunes = ["오늘 카드운이 좋습니다.", "적을 조심하세요.", "방귀를 참지 마세요.", "다음 턴에 큰일이 일어납니다.", "체력보다 마음의 양식이 중요해요."];
+      actor.hp = clamp(actor.hp+3,0,actor.maxHp);
+      state.log.push(`🥠 ${actor.name}의 포춘쿠키: "${pick(fortunes)}" (+3 회복)`);
+      break;
+    }
+    case "teleport_flee": {
+      actor.hp = clamp(actor.hp+15,0,actor.maxHp);
+      actor.status.dodge = true;
+      state.log.push(`🌀 ${actor.name}이(가) 텔레포트로 도주! 15 회복 + 회피 태세!`);
+      break;
+    }
+    case "feast": {
+      alive().forEach(p=>{ const amt=1+rand(8); p.hp = clamp(p.hp+amt,0,p.maxHp); });
+      state.log.push(`🍱 급식 대란! 생존자 전원이 랜덤으로 회복했다!`);
+      break;
+    }
+    case "detention_run": {
+      dealDamage(target, 1, actor.name);
+      actor.hand.push(randomCard(), randomCard(), randomCard());
+      state.log.push(`🏃 ${actor.name}의 얼차려! 적에게 1 데미지, 카드 3장 획득!`);
+      break;
+    }
+    case "mystery_delivery": {
+      if(rand(2)===0){ dealDamage(target, 15, actor.name+"의 미스터리 택배"); }
+      else { target.hp = clamp(target.hp+15,0,target.maxHp); state.log.push(`📮 미스터리 택배 안에는 선물이 들어있었다! ${target.name} 15 회복!`); }
+      break;
+    }
+    case "shoe_throw": {
+      dealDamage(target, 8, actor.name+"의 신발");
+      actor.hp = clamp(actor.hp+3,0,actor.maxHp);
+      state.log.push(`👟 ${actor.name}이(가) 신발을 던지고 뿌듯해서 3 회복!`);
+      break;
+    }
+    case "pizza_order": {
+      actor.hp = clamp(actor.hp+12,0,actor.maxHp);
+      const others = alive().filter(p=>p.id!==actor.id);
+      if(others.length){ const o=pick(others); o.hp=clamp(o.hp+6,0,o.maxHp); state.log.push(`🍕 ${actor.name}의 피자 주문! 본인 12 회복, ${o.name} 6 회복!`); }
+      else { state.log.push(`🍕 ${actor.name}이(가) 피자를 혼자 12 회복!`); }
+      break;
+    }
+    case "overtime_pay": {
+      actor.maxHp = Math.max(10, actor.maxHp-10);
+      actor.hp = clamp(actor.hp+20,0,actor.maxHp);
+      state.log.push(`💰 ${actor.name}의 야근 수당! 최대체력 -10, 즉시 20 회복!`);
+      break;
+    }
+    case "juggling_fail": {
+      const pool = alive();
+      const t1 = pick(pool);
+      t1.hp = clamp(t1.hp-5,0,t1.maxHp); if(t1.hp<=0) t1.alive=false;
+      const pool2 = alive();
+      if(pool2.length){
+        const t2 = pick(pool2);
+        t2.hp = clamp(t2.hp-5,0,t2.maxHp); if(t2.hp<=0) t2.alive=false;
+        state.log.push(`🤹 저글링 실수! ${t1.name}과 ${t2.name}이(가) 각각 5 데미지를 맞았다!`);
+      } else {
+        state.log.push(`🤹 저글링 실수! ${t1.name}이(가) 5 데미지를 맞았다!`);
+      }
+      break;
+    }
+    case "coin_toss": {
+      const pool = alive();
+      const t = pick(pool);
+      if(rand(2)===0){ t.hp = clamp(t.hp+15,0,t.maxHp); state.log.push(`🪙 동전 던지기: ${t.name} 15 회복!`); }
+      else { t.hp = clamp(t.hp-15,0,t.maxHp); if(t.hp<=0) t.alive=false; state.log.push(`🪙 동전 던지기: ${t.name} 15 데미지!`); }
+      break;
+    }
+    case "loan_payback": {
+      actor.hp = clamp(actor.hp+30,0,actor.maxHp);
+      actor.status.frozen_next_card = true;
+      state.log.push(`💳 ${actor.name}이(가) 대출로 30 회복! 대신 다음 카드는 무효화될 예정.`);
+      break;
+    }
+    case "quick_snack": {
+      actor.hp = clamp(actor.hp+6,0,actor.maxHp);
+      state.log.push(`🍩 ${actor.name}이(가) 간식을 먹고 6 회복!`);
+      break;
+    }
+    case "weaken_curse": {
+      target.status.weakened_next_attack = true;
+      state.log.push(`🫠 ${actor.name}이(가) ${target.name}에게 기력 저하 저주를 걸었다!`);
+      break;
+    }
+    case "two_birds": {
+      dealDamage(target, attackDamage(16), actor.name);
+      actor.hp = clamp(actor.hp+8,0,actor.maxHp);
+      state.log.push(`🐦 ${actor.name}의 일석이조! 자신도 8 회복!`);
+      break;
+    }
+    case "risk_reward": {
+      dealDamage(target, attackDamage(10), actor.name);
+      actor.hp = clamp(actor.hp+15,0,actor.maxHp);
+      state.log.push(`🎯 ${actor.name}의 이판사판! 자신도 15 회복!`);
+      break;
+    }
+    case "atomic_bomb": {
+      target.hp = clamp(target.hp-80,0,target.maxHp);
+      state.log.push(`☢️ 원자폭탄 투하! ${target.name}에게 80 데미지(모든 방어 무시)!`);
+      if(target.hp<=0) target.alive=false;
+      alive().filter(p=>p.id!==actor.id && p.id!==target.id).forEach(p=>{
+        p.hp = clamp(p.hp-15,0,p.maxHp);
+        if(p.hp<=0) p.alive=false;
+      });
+      state.log.push(`☢️ 낙진이 퍼져 나머지 전원도 15 데미지를 입었다!`);
+      break;
+    }
+    case "isekai_truck": {
+      state.log.push(`🚛 ${target.name}이(가) 트럭에 치여 이세계로 떠났다... (즉시 탈락)`);
+      target.hp = 0; target.alive = false;
+      break;
+    }
+    case "fate_wheel": {
+      const pool = alive();
+      const hps = pool.map(p=>p.hp);
+      for(let i=hps.length-1;i>0;i--){ const j=rand(i+1); const t=hps[i]; hps[i]=hps[j]; hps[j]=t; }
+      pool.forEach((p,i)=>{ p.hp = clamp(hps[i],0,p.maxHp); if(p.hp<=0) p.alive=false; });
+      state.log.push(`🎡 운명의 수레바퀴가 돌아가며 생존자 전원의 체력이 뒤섞였다!`);
+      break;
+    }
+    default: break;
+  }
+
+  state.lastPlayed = { cardId, actorId: actor.id, targetId: target ? target.id : null, choiceId: choiceId||null };
+}
+
+// ---------- 기타 ----------
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+render();
+</script>
+</body>
+</html>
