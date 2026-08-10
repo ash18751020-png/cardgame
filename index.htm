@@ -568,8 +568,72 @@ const CARDS = {
   ih024: {name:"혓바늘", emoji:"👅", type:"absurd", instantOnly:true, desc:"자신에게 9 데미지 + 다음 턴 스킵", target:"self", gen:{type:"self_dmg_skip", amount:9}},
   ih025: {name:"갑작스런 재채기", emoji:"🤧", type:"absurd", instantOnly:true, desc:"자신에게 14 데미지 + 최대체력 -15", target:"self", gen:{type:"self_dmg_maxhp_loss", dmg:14, maxhp:15}},
   ih026: {name:"사레들림", emoji:"😫", type:"absurd", instantOnly:true, desc:"자신에게 3~19 랜덤 데미지", target:"self", gen:{type:"self_random_dmg", min:3, max:19}},
+
+  // ---- 연속형 카드 (사용 후에도 자신의 턴이 이어짐) ----
+  chain001: {name:"연속 찌르기", emoji:"🔁", type:"normal", reactable:true, desc:"적에게 1 데미지, 사용 후 내 턴이 다시 이어진다", target:"enemy", gen:{type:"dmg_chain", amount:1}},
+  chain002: {name:"잽잽잽", emoji:"🥊", type:"normal", reactable:true, desc:"적에게 2 데미지, 사용 후 내 턴이 다시 이어진다", target:"enemy", gen:{type:"dmg_chain", amount:2}},
+  chain003: {name:"똑똑 두드리기", emoji:"🚪", type:"absurd", reactable:true, desc:"적에게 1 데미지, 사용 후 내 턴이 다시 이어진다", target:"enemy", gen:{type:"dmg_chain", amount:1}},
+  chain004: {name:"연쇄 반응", emoji:"⛓️", type:"absurd", reactable:true, desc:"적에게 3 데미지, 사용 후 내 턴이 다시 이어진다", target:"enemy", gen:{type:"dmg_chain", amount:3}},
+  chain005: {name:"릴레이 공격", emoji:"🏃", type:"normal", reactable:true, desc:"적에게 2 데미지, 사용 후 내 턴이 다시 이어진다", target:"enemy", gen:{type:"dmg_chain", amount:2}},
+  chain006: {name:"조금씩 치유", emoji:"🌱", type:"normal", desc:"자신 1 회복, 사용 후 내 턴이 다시 이어진다", target:"self", gen:{type:"heal_chain", amount:1}},
+  chain007: {name:"스텝 회복", emoji:"🩹", type:"normal", desc:"자신 2 회복, 사용 후 내 턴이 다시 이어진다", target:"self", gen:{type:"heal_chain", amount:2}},
+  chain008: {name:"꾸준한 관리", emoji:"🧴", type:"absurd", desc:"자신 3 회복, 사용 후 내 턴이 다시 이어진다", target:"self", gen:{type:"heal_chain", amount:3}},
+  chain009: {name:"계속되는 손길", emoji:"🤲", type:"absurd", desc:"자신 2 회복, 사용 후 내 턴이 다시 이어진다", target:"self", gen:{type:"heal_chain", amount:2}},
+  chain010: {name:"무한 콤보 예열", emoji:"♾️", type:"absurd", desc:"자신 1 회복, 사용 후 내 턴이 다시 이어진다", target:"self", gen:{type:"heal_chain", amount:1}},
+
+  // ---- 소환형 카드 (특정 종류의 카드를 손패에 소환) ----
+  summon_atk_3: {name:"공격 카드 3장 소환", emoji:"🗡️", type:"normal", desc:"공격형 카드 3장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"attack", count:3}},
+  summon_atk_4: {name:"공격 카드 4장 소환", emoji:"🗡️", type:"normal", desc:"공격형 카드 4장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"attack", count:4}},
+  summon_atk_5: {name:"공격 카드 5장 소환", emoji:"🗡️", type:"absurd", desc:"공격형 카드 5장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"attack", count:5}},
+  summon_heal_3: {name:"회복 카드 3장 소환", emoji:"💗", type:"normal", desc:"회복형 카드 3장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"heal", count:3}},
+  summon_heal_4: {name:"회복 카드 4장 소환", emoji:"💗", type:"normal", desc:"회복형 카드 4장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"heal", count:4}},
+  summon_heal_5: {name:"회복 카드 5장 소환", emoji:"💗", type:"absurd", desc:"회복형 카드 5장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"heal", count:5}},
+  summon_chain_3: {name:"연속 카드 3장 소환", emoji:"🔗", type:"absurd", desc:"연속형 카드 3장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"chain", count:3}},
+  summon_chain_4: {name:"연속 카드 4장 소환", emoji:"🔗", type:"absurd", desc:"연속형 카드 4장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"chain", count:4}},
+  summon_chain_5: {name:"연속 카드 5장 소환", emoji:"🔗", type:"absurd", desc:"연속형 카드 5장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"chain", count:5}},
+  summon_install_3: {name:"설치 카드 3장 소환", emoji:"🧰", type:"absurd", desc:"설치형 카드 3장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"install", count:3}},
+  summon_install_4: {name:"설치 카드 4장 소환", emoji:"🧰", type:"absurd", desc:"설치형 카드 4장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"install", count:4}},
+  summon_install_5: {name:"설치 카드 5장 소환", emoji:"🧰", type:"absurd", desc:"설치형 카드 5장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"install", count:5}},
+  summon_all_10: {name:"만물 소환", emoji:"🌌", type:"absurd", rare:true, desc:"모든 종류를 섞어 카드 10장을 손패에 소환한다", target:"self", gen:{type:"summon", category:"any", count:10}},
 };
 const CARD_POOL = Object.keys(CARDS);
+
+// ---- 카드 카테고리 분류 (소환형 카드용) ----
+const CATEGORY_LABEL = { attack:"공격형", heal:"회복형", chain:"연속형", install:"설치형", any:"온갖" };
+const HARDCODED_ATTACK_IDS = ['attack_basic','fierce_strike','precise_shot','crit_stab','power_smash','double_attack','triple_slash','two_birds','risk_reward','curse_doll','zombie_bite','shoe_throw','risky_strike','domino','fart_bomb'];
+const HARDCODED_HEAL_IDS = ['heal_basic','big_heal','bbq_party','lotto','chicken','group_photo','feast','pizza_order'];
+function cardCategory(id){
+  const c = CARDS[id];
+  if(c.install) return 'install';
+  if(c.instant) return 'instant';
+  if(c.rare || c.ultraRare) return null; // 희귀/초희귀 카드는 소환 풀에서 제외
+  if(c.gen){
+    const t = c.gen.type;
+    if(t==='dmg_chain' || t==='heal_chain') return 'chain';
+    if(['dmg','dmg_recoil','dmg_lifesteal','dmg_self_heal','random_dmg','true_dmg','aoe_dmg_others','aoe_dmg_all','aoe_true_dmg_others','instant_kill','dmg_freeze'].includes(t)) return 'attack';
+    if(['heal','random_heal','aoe_heal_all','aoe_heal_others','full_heal'].includes(t)) return 'heal';
+    return 'other';
+  }
+  if(HARDCODED_ATTACK_IDS.includes(id)) return 'attack';
+  if(HARDCODED_HEAL_IDS.includes(id)) return 'heal';
+  return 'other';
+}
+const categoryPoolCache = {};
+function getCategoryPool(category, mode){
+  const key = category + '|' + (mode || 'normal');
+  if(categoryPoolCache[key]) return categoryPoolCache[key];
+  const allowInstantOnly = mode === 'instant';
+  const pool = CARD_POOL.filter(id=>{
+    const c = CARDS[id];
+    if(c.instantOnly && !allowInstantOnly) return false;
+    const cat = cardCategory(id);
+    if(cat === null || cat === 'instant') return false;
+    if(category === 'any') return true;
+    return cat === category;
+  });
+  categoryPoolCache[key] = pool;
+  return pool;
+}
 const BASE_WEIGHTS = CARD_POOL.map(id=>{
   const c = CARDS[id];
   let weight = 40;
@@ -683,8 +747,9 @@ function renderHome(){
         <button id="modeSpecial" class="${selectedMode==='special'?'ok':'secondary'}" style="flex:1; min-width:100px;">✨ 특수 모드</button>
         <button id="modeInstant" class="${selectedMode==='instant'?'ok':'secondary'}" style="flex:1; min-width:100px;">🎴 즉시발동 모드</button>
         <button id="modeSecret" class="${selectedMode==='secret'?'ok':'secondary'}" style="flex:1; min-width:100px;">🕵️ 비밀 모드</button>
+        <button id="modeTeam" class="${selectedMode==='team'?'ok':'secondary'}" style="flex:1; min-width:100px;">🤝 팀전 모드</button>
       </div>
-      <div class="hint" style="margin-top:8px;">${selectedMode==='chaos' ? '🌀 카오스 모드: 희귀·초희귀 카드 등장 확률이 3배가 돼요!' : selectedMode==='special' ? '✨ 특수 모드: 대기실에서 각자 능력을 하나씩 골라요.' : selectedMode==='instant' ? '🎴 즉시발동 모드: 매 턴마다 가려진 카드 5장 중 하나를 골라 즉시 발동해요. 자신에게만 피해를 주는 카드가 대거 섞여 있어 도박성이 강해요!' : selectedMode==='secret' ? '🕵️ 비밀 모드: 내 체력과 손패 말고는 아무 정보도 안 보여요. 남의 체력은 물론 내 상태이상(빙결 등)조차 알 수 없어요!' : '일반 모드: 지금까지와 동일한 기본 확률로 진행돼요.'}</div>
+      <div class="hint" style="margin-top:8px;">${selectedMode==='chaos' ? '🌀 카오스 모드: 희귀·초희귀 카드 등장 확률이 3배가 돼요!' : selectedMode==='special' ? '✨ 특수 모드: 대기실에서 각자 능력을 하나씩 골라요.' : selectedMode==='instant' ? '🎴 즉시발동 모드: 매 턴마다 가려진 카드 5장 중 하나를 골라 즉시 발동해요. 자신에게만 피해를 주는 카드가 대거 섞여 있어 도박성이 강해요!' : selectedMode==='secret' ? '🕵️ 비밀 모드: 내 체력과 손패 말고는 아무 정보도 안 보여요. 남의 체력은 물론 내 상태이상(빙결 등)조차 알 수 없어요!' : selectedMode==='team' ? '🤝 팀전 모드: 레드팀 vs 블루팀으로 나뉘어요. 같은 팀끼리는 공격할 수 없고, 팀 전멸 시 패배해요.' : '일반 모드: 지금까지와 동일한 기본 확률로 진행돼요.'}</div>
 
       <div class="mt" style="display:flex; gap:10px;">
         <button id="btnCreate" class="full" ${connecting?'disabled':''}>${connecting ? '연결 중...' : '🆕 방 만들기'}</button>
@@ -697,7 +762,7 @@ function renderHome(){
       <div class="err">${uiError}</div>
       <div class="hint">같은 코드를 입력한 친구들과 브라우저끼리 직접(P2P) 연결돼요. 2~8명까지 가능. 대기실에서 방장이 AI를 추가하면 혼자서도 플레이할 수 있어요. 방을 만든 사람의 브라우저 탭이 계속 열려 있어야 하고, 새로고침하면 접속이 끊기니 주의!</div>
     </div>
-    <div class="footer-note">병맛 카드 290종 · 실시간 턴제 · 서버 없이 브라우저끼리 직접 연결</div>
+    <div class="footer-note">병맛 카드 313종 · 실시간 턴제 · 서버 없이 브라우저끼리 직접 연결</div>
   `;
   document.getElementById('nameInput').oninput = e=>{ nameInput = e.target.value; };
   document.getElementById('joinInput').oninput = e=>{ joinCodeInput = e.target.value.toUpperCase(); };
@@ -708,6 +773,7 @@ function renderHome(){
   document.getElementById('modeSpecial').onclick = ()=>{ selectedMode = 'special'; render(); };
   document.getElementById('modeInstant').onclick = ()=>{ selectedMode = 'instant'; render(); };
   document.getElementById('modeSecret').onclick = ()=>{ selectedMode = 'secret'; render(); };
+  document.getElementById('modeTeam').onclick = ()=>{ selectedMode = 'team'; render(); };
 }
 
 async function handleCreateRoom(){
@@ -833,8 +899,20 @@ function processAction(action, fromConn){
         const ids = Object.keys(ABILITIES);
         botPlayer.ability = ids[rand(ids.length)];
       }
+      if(room.mode === 'team'){
+        const redCount = room.players.filter(p=>p.team==='red').length;
+        const blueCount = room.players.filter(p=>p.team==='blue').length;
+        botPlayer.team = redCount <= blueCount ? 'red' : 'blue';
+      }
       room.players.push(botPlayer);
       room.log.push(`🤖 AI ${botCount+1}이(가) 합류했어요.`);
+      break;
+    }
+    case 'setTeam': {
+      if(room.phase !== 'lobby') return;
+      if(action.team !== 'red' && action.team !== 'blue') return;
+      const p = room.players.find(x=>x.id===action.id);
+      if(p) p.team = action.team;
       break;
     }
     case 'setAbility': {
@@ -852,6 +930,10 @@ function processAction(action, fromConn){
     }
     case 'startGame': {
       if(room.players.length < 2) return;
+      if(room.mode === 'team'){
+        const teams = new Set(room.players.map(p=>p.team).filter(Boolean));
+        if(teams.size < 2) return; // 최소 두 팀 모두에 인원이 있어야 시작 가능
+      }
       room.players.forEach(p=>{
         p.hp=100; p.maxHp=100; p.alive=true; p.status={}; p.ownTurnCount = 0;
         let handSize = 5;
@@ -873,6 +955,7 @@ function processAction(action, fromConn){
       room.log = [`⚔️ 전투 시작! ${room.players.length}명이 카오스 속으로!`];
       room.lastPlayed = null;
       room.winner = null;
+      room.winnerTeam = null;
       room.installs = [];
       room.pendingAttack = null;
       room.turnCount = 0;
@@ -900,16 +983,35 @@ function playerHasInstant(p){
   return p.hand.some(cid=>CARDS[cid] && CARDS[cid].instant);
 }
 
+const TEAM_INFO = { red:{name:'레드팀', emoji:'🔴'}, blue:{name:'블루팀', emoji:'🔵'} };
+function teamLabel(team){ const t = TEAM_INFO[team]; return t ? `${t.emoji} ${t.name}` : '팀'; }
+function checkGameEnd(state){
+  const aliveNow = state.players.filter(p=>p.alive);
+  if(state.mode === 'team'){
+    const teams = new Set(aliveNow.map(p=>p.team).filter(Boolean));
+    if(teams.size <= 1){
+      const winTeam = teams.size===1 ? [...teams][0] : null;
+      return { ended:true, winnerTeam: winTeam, message: winTeam ? `👑 ${teamLabel(winTeam)}이 승리했다!` : `💥 전멸... 무승부.` };
+    }
+    return { ended:false };
+  }
+  if(aliveNow.length <= 1){
+    return { ended:true, winnerId: aliveNow.length===1 ? aliveNow[0].id : null, message: aliveNow.length===1 ? `👑 ${aliveNow[0].name}님이 최후의 생존자!` : `💥 전멸... 무승부.` };
+  }
+  return { ended:false };
+}
+
 function finishTurn(actor, cardId, handIdx){
   actor.hand[handIdx] = randomCard(effectiveMode(room, actor));
   room.turnCount = (room.turnCount||0) + 1;
   if(room.phase === 'ended') return; // 카드 효과로 게임이 이미 강제 종료된 경우
   tickInstalls(room);
-  const aliveNow = room.players.filter(p=>p.alive);
-  if(aliveNow.length <= 1){
+  const result = checkGameEnd(room);
+  if(result.ended){
     room.phase = "ended";
-    room.winner = aliveNow.length===1 ? aliveNow[0].id : null;
-    room.log.push(aliveNow.length===1 ? `👑 ${aliveNow[0].name}님이 최후의 생존자!` : `💥 전멸... 무승부.`);
+    room.winner = result.winnerId !== undefined ? result.winnerId : null;
+    room.winnerTeam = result.winnerTeam || null;
+    room.log.push(result.message);
   } else {
     advanceTurn(room, actor);
   }
@@ -1026,7 +1128,7 @@ function runBotTurn(botId){
   const chosen = pool[Math.floor(Math.random()*pool.length)];
   const cardId = chosen.cid, handIdx = chosen.idx;
   const c = CARDS[cardId];
-  const enemies = room.players.filter(p=>p.alive && p.id!==bot.id);
+  const enemies = enemyList(room, bot);
 
   let choiceId = null, targetId = null;
   if(c.choices){
@@ -1179,14 +1281,17 @@ function renderLobby(){
   const me = room.players.find(p=>p.id===myId);
   const isHostRoom = room.hostId === myId;
   const isSpecial = room.mode === 'special';
+  const isTeamMode = room.mode === 'team';
   const allAbilitiesPicked = !isSpecial || room.players.every(p=>p.ability);
-  const allReady = room.players.length >= 2 && room.players.every(p=>p.ready) && allAbilitiesPicked;
+  const allTeamsPicked = !isTeamMode || room.players.every(p=>p.team);
+  const teamsBalanced = !isTeamMode || new Set(room.players.map(p=>p.team).filter(Boolean)).size >= 2;
+  const allReady = room.players.length >= 2 && room.players.every(p=>p.ready) && allAbilitiesPicked && allTeamsPicked && teamsBalanced;
   app.innerHTML = `
     ${connLostMsg ? `<div class="err" style="margin-bottom:10px;">${connLostMsg}</div>` : ''}
     <div class="hero" style="padding-top:14px;">
       <h1 class="display" style="font-size:32px;">대기실</h1>
       <div class="room-code">${room.code}</div>
-      <p style="margin-top:8px;">${room.mode==='chaos' ? '🌀 카오스 모드 (희귀 카드 확률 3배)' : room.mode==='special' ? '✨ 특수 모드 (능력 선택)' : room.mode==='instant' ? '🎴 즉시발동 모드 (매 턴 가려진 카드 5장)' : room.mode==='secret' ? '🕵️ 비밀 모드 (내 정보만 보임)' : '🎮 일반 모드'}</p>
+      <p style="margin-top:8px;">${room.mode==='chaos' ? '🌀 카오스 모드 (희귀 카드 확률 3배)' : room.mode==='special' ? '✨ 특수 모드 (능력 선택)' : room.mode==='instant' ? '🎴 즉시발동 모드 (매 턴 가려진 카드 5장)' : room.mode==='secret' ? '🕵️ 비밀 모드 (내 정보만 보임)' : room.mode==='team' ? '🤝 팀전 모드 (레드팀 vs 블루팀)' : '🎮 일반 모드'}</p>
       <p style="margin-top:4px;">이 코드를 친구에게 공유해줘!</p>
     </div>
     <div class="panel">
@@ -1194,7 +1299,7 @@ function renderLobby(){
       <ul class="plist">
         ${room.players.map(p=>`
           <li>
-            <span>${p.id===room.hostId ? '<span class="badge host">방장</span>' : ''}${p.isBot ? '🤖 ' : ''}${escapeHtml(p.name)} ${p.id===myId?'(나)':''}${isSpecial && p.ability ? ` <span class="badge ready">${ABILITIES[p.ability].emoji} ${ABILITIES[p.ability].name}</span>` : ''}</span>
+            <span>${p.id===room.hostId ? '<span class="badge host">방장</span>' : ''}${p.isBot ? '🤖 ' : ''}${isTeamMode && p.team ? `${TEAM_INFO[p.team].emoji} ` : ''}${escapeHtml(p.name)} ${p.id===myId?'(나)':''}${isSpecial && p.ability ? ` <span class="badge ready">${ABILITIES[p.ability].emoji} ${ABILITIES[p.ability].name}</span>` : ''}</span>
             <span style="display:flex; align-items:center; gap:6px;">
               <span class="badge ${p.ready?'ready':'wait'}">${p.ready?'준비완료':'대기중'}</span>
               ${isHostRoom && p.isBot ? `<button class="secondary" style="padding:4px 10px; font-size:12px;" data-remove-bot="${p.id}">✕</button>` : ''}
@@ -1204,7 +1309,7 @@ function renderLobby(){
       </ul>
       ${isHostRoom ? `<button class="full mt secondary" id="btnAddBot" ${room.players.length>=8?'disabled':''}>🤖 AI 추가</button>` : ''}
       ${me ? `<button class="full mt ${me.ready?'secondary':'ok'}" id="btnReady">${me.ready ? '준비 취소' : '✅ 준비완료'}</button>` : ''}
-      ${isHostRoom ? `<button class="full mt" id="btnStart" ${allReady?'':'disabled'}>🚀 게임 시작 ${allReady?'':(isSpecial && !allAbilitiesPicked ? '(전원 능력 선택 필요)' : '(전원 준비 필요, 2인 이상)')}</button>` : `<div class="hint mt">방장이 게임을 시작할 때까지 기다려줘.</div>`}
+      ${isHostRoom ? `<button class="full mt" id="btnStart" ${allReady?'':'disabled'}>🚀 게임 시작 ${allReady?'':(isSpecial && !allAbilitiesPicked ? '(전원 능력 선택 필요)' : (isTeamMode && !allTeamsPicked) ? '(전원 팀 선택 필요)' : (isTeamMode && !teamsBalanced) ? '(양 팀에 최소 1명씩 필요)' : '(전원 준비 필요, 2인 이상)')}</button>` : `<div class="hint mt">방장이 게임을 시작할 때까지 기다려줘.</div>`}
     </div>
     ${isSpecial && me ? `
       <div class="panel">
@@ -1222,6 +1327,16 @@ function renderLobby(){
         </div>
       </div>
     ` : ''}
+    ${isTeamMode && me ? `
+      <div class="panel">
+        <h2>🤝 내 팀 선택</h2>
+        <div style="display:flex; gap:10px;">
+          <button id="teamRed" class="${me.team==='red'?'ok':'secondary'}" style="flex:1;">🔴 레드팀 (${room.players.filter(p=>p.team==='red').length})</button>
+          <button id="teamBlue" class="${me.team==='blue'?'ok':'secondary'}" style="flex:1;">🔵 블루팀 (${room.players.filter(p=>p.team==='blue').length})</button>
+        </div>
+        <div class="hint mt">같은 팀끼리는 공격 카드로 서로를 대상으로 지정할 수 없어요. 회복·광역 카드는 아군에게도 자연스럽게 적용돼요.</div>
+      </div>
+    ` : ''}
   `;
   if(me) document.getElementById('btnReady').onclick = toggleReady;
   if(isHostRoom){
@@ -1230,6 +1345,10 @@ function renderLobby(){
     document.querySelectorAll('[data-remove-bot]').forEach(el=>{
       el.onclick = ()=> dispatch({ type:'removeBot', id: myId, botId: el.getAttribute('data-remove-bot') });
     });
+  }
+  if(isTeamMode && me){
+    document.getElementById('teamRed').onclick = ()=> dispatch({ type:'setTeam', id: myId, team:'red' });
+    document.getElementById('teamBlue').onclick = ()=> dispatch({ type:'setTeam', id: myId, team:'blue' });
   }
   if(isSpecial && me){
     document.querySelectorAll('#abilityBox .card').forEach(el=>{
@@ -1302,7 +1421,7 @@ function renderGame(){
         return `
         <div class="pcard ${p.alive?'':'dead'} ${isMe?'me':''} ${hitClass}">
           ${showFloat ? `<div class="float-num ${delta<0?'dmg':'heal'}">${delta>0?'+':''}${delta}</div>` : ''}
-          <div class="name">${p.alive? '': '💀'} ${p.isBot?'🤖 ':''}${escapeHtml(p.name)} ${p.id===currentId && p.alive ? '👉' : ''}</div>
+          <div class="name">${p.alive? '': '💀'} ${p.isBot?'🤖 ':''}${room.mode==='team' && p.team ? `${TEAM_INFO[p.team].emoji} ` : ''}${escapeHtml(p.name)} ${p.id===currentId && p.alive ? '👉' : ''}</div>
           ${showTags && p.ability ? `<span class="status-tag">${ABILITIES[p.ability].emoji} ${ABILITIES[p.ability].name}</span>` : ''}
           ${showHp ? `
             <div class="hpbar"><div class="hpfill" style="width:${clamp(p.hp,0,p.maxHp)/p.maxHp*100}%"></div></div>
@@ -1340,7 +1459,7 @@ function renderGame(){
         }).join('')}
       </div>
     ` : (me ? `<div class="waiting-note">💀 당신은 탈락했어요. 관전 모드입니다.</div>` : '')}
-    <div class="footer-note">방 코드: ${room.code} · 나: ${escapeHtml(myName)} · ${room.mode==='chaos'?'🌀 카오스 모드':room.mode==='special'?'✨ 특수 모드':room.mode==='instant'?'🎴 즉시발동 모드':room.mode==='secret'?'🕵️ 비밀 모드':'🎮 일반 모드'}</div>
+    <div class="footer-note">방 코드: ${room.code} · 나: ${escapeHtml(myName)} · ${room.mode==='chaos'?'🌀 카오스 모드':room.mode==='special'?'✨ 특수 모드':room.mode==='instant'?'🎴 즉시발동 모드':room.mode==='secret'?'🕵️ 비밀 모드':room.mode==='team'?'🤝 팀전 모드':'🎮 일반 모드'}</div>
   `;
   const logBox = document.getElementById('logBox');
   if(logBox) logBox.scrollTop = logBox.scrollHeight;
@@ -1397,10 +1516,14 @@ function showReactionModal(pa){
 
 function renderEnded(){
   const winner = room.players.find(p=>p.id===room.winner);
+  const isTeamMode = room.mode === 'team';
+  const titleText = isTeamMode
+    ? (room.winnerTeam ? `${teamLabel(room.winnerTeam)} 승리!` : '무승부')
+    : (winner ? escapeHtml(winner.name)+'님 승리!' : '무승부');
   app.innerHTML = `
     <div class="end-banner">
       <div style="font-size:60px;">🏆</div>
-      <h2 class="display">${winner? escapeHtml(winner.name)+'님 승리!' : '무승부'}</h2>
+      <h2 class="display">${titleText}</h2>
       <p style="color:var(--text-dim);">카오스 속에서 살아남았다!</p>
     </div>
     <div class="log">${room.log.slice(-30).map(l=>`<div>${escapeHtml(l)}</div>`).join('')}</div>
@@ -1430,8 +1553,8 @@ function cleanupConnection(){
 // ---------- 카드 사용 흐름 ----------
 function openCardResolve(cardId, handIdx){
   const c = CARDS[cardId];
-  const alivePlayers = room.players.filter(p=>p.alive);
-  const enemies = alivePlayers.filter(p=>p.id!==myId);
+  const me = room.players.find(p=>p.id===myId);
+  const enemies = enemyList(room, me);
 
   if(c.choices){
     showChoiceModal(c, cardId, handIdx, enemies);
@@ -1520,6 +1643,12 @@ function effectiveMode(state, player){
   if(player && player.ability === 'lucky') return 'chaos';
   return state.mode;
 }
+function isTeammate(state, a, b){
+  return !!(state && state.mode==='team' && a && b && a.id!==b.id && a.team && b.team && a.team===b.team);
+}
+function enemyList(state, me){
+  return state.players.filter(p=>p.alive && p.id!==me.id && !isTeammate(state, me, p));
+}
 
 function advanceTurn(state, actor){
   if(actor.status.extra_turn){
@@ -1547,11 +1676,12 @@ function advanceTurn(state, actor){
         if(p.hp<=0){
           p.alive = false;
           state.log.push(`💀 ${p.name}이(가) 역병으로 쓰러졌다...`);
-          const aliveNow = state.players.filter(x=>x.alive);
-          if(aliveNow.length<=1){
+          const result = checkGameEnd(state);
+          if(result.ended){
             state.phase = 'ended';
-            state.winner = aliveNow.length===1 ? aliveNow[0].id : null;
-            state.log.push(aliveNow.length===1 ? `👑 ${aliveNow[0].name}님이 최후의 생존자!` : `💥 전멸... 무승부.`);
+            state.winner = result.winnerId !== undefined ? result.winnerId : null;
+            state.winnerTeam = result.winnerTeam || null;
+            state.log.push(result.message);
             return;
           }
           continue; // 역병으로 쓰러진 사람은 건너뛰고 다음 사람을 찾는다
@@ -1703,7 +1833,7 @@ function resolveEffect(state, actor, cardId, targetId, choiceId){
         break;
       }
       case 'aoe_dmg_others':
-        alive().filter(p=>p.id!==actor.id).forEach(p=>{ p.hp=clamp(p.hp-(g.amount+lateBonus(state)),0,p.maxHp); if(p.hp<=0) p.alive=false; });
+        alive().filter(p=>p.id!==actor.id && !isTeammate(state, actor, p)).forEach(p=>{ p.hp=clamp(p.hp-(g.amount+lateBonus(state)),0,p.maxHp); if(p.hp<=0) p.alive=false; });
         state.log.push(`${c.emoji} ${actor.name} 외 전원 ${g.amount} 데미지!`);
         break;
       case 'aoe_dmg_all':
@@ -1829,13 +1959,36 @@ function resolveEffect(state, actor, cardId, targetId, choiceId){
         if(rand(2)===0){ dealDamage(target, g.amount, actor.name); }
         else { target.hp = clamp(target.hp+g.amount,0,target.maxHp); state.log.push(`${c.emoji} ${target.name} ${g.amount} 회복! (의도치 않은 선물)`); }
         break;
+      case 'dmg_chain':
+        dealDamage(target, attackDamage(g.amount), actor.name);
+        if(actor.alive){
+          actor.status.extra_turn = true;
+          state.log.push(`${c.emoji} ${actor.name}의 연속기! 한 번 더 턴을 이어간다!`);
+        }
+        break;
+      case 'heal_chain': {
+        const amt = actor.ability==='healer' ? Math.round(g.amount*1.5) : g.amount;
+        actor.hp = clamp(actor.hp+amt,0,actor.maxHp);
+        actor.status.extra_turn = true;
+        state.log.push(`${c.emoji} ${actor.name}이(가) ${amt} 회복하고 연속기로 한 번 더 턴을 이어간다!`);
+        break;
+      }
+      case 'summon': {
+        const pool = getCategoryPool(g.category, effectiveMode(state, actor));
+        const summonMode = effectiveMode(state, actor);
+        for(let i=0;i<g.count;i++){
+          actor.hand.push(pool.length ? pool[rand(pool.length)] : randomCard(summonMode));
+        }
+        state.log.push(`${c.emoji} ${actor.name}이(가) ${CATEGORY_LABEL[g.category]||''} 카드 ${g.count}장을 소환했다!`);
+        break;
+      }
       case 'true_dmg':
         target.hp = clamp(target.hp-(g.amount+lateBonus(state)),0,target.maxHp);
         state.log.push(`${c.emoji} ${target.name}에게 ${g.amount} 데미지! (모든 방어 무시)`);
         if(target.hp<=0) target.alive=false;
         break;
       case 'aoe_true_dmg_others':
-        alive().filter(p=>p.id!==actor.id).forEach(p=>{ p.hp=clamp(p.hp-(g.amount+lateBonus(state)),0,p.maxHp); if(p.hp<=0) p.alive=false; });
+        alive().filter(p=>p.id!==actor.id && !isTeammate(state, actor, p)).forEach(p=>{ p.hp=clamp(p.hp-(g.amount+lateBonus(state)),0,p.maxHp); if(p.hp<=0) p.alive=false; });
         state.log.push(`${c.emoji} ${actor.name} 외 전원 ${g.amount} 데미지! (모든 방어 무시)`);
         break;
       case 'instant_kill':
@@ -1984,10 +2137,10 @@ function resolveEffect(state, actor, cardId, targetId, choiceId){
       return; // lastPlayed 갱신 방지 위해 바로 리턴
     }
     case "fart_bomb": {
-      alive().filter(p=>p.id!==actor.id).forEach(p=>{
+      alive().filter(p=>p.id!==actor.id && !isTeammate(state, actor, p)).forEach(p=>{
         p.hp = clamp(p.hp-(5+lateBonus(state)),0,p.maxHp); if(p.hp<=0) p.alive=false;
       });
-      state.log.push(`💨 ${actor.name}의 방귀 폭탄! 나 빼고 전원 5 데미지!`);
+      state.log.push(`💨 ${actor.name}의 방귀 폭탄! 나(와 아군) 빼고 전원 5 데미지!`);
       break;
     }
     case "lotto": {
@@ -2147,7 +2300,7 @@ function resolveEffect(state, actor, cardId, targetId, choiceId){
     }
     case "domino": {
       let killedOne = false;
-      alive().filter(p=>p.id!==actor.id).forEach(p=>{
+      alive().filter(p=>p.id!==actor.id && !isTeammate(state, actor, p)).forEach(p=>{
         p.hp = clamp(p.hp-(6+lateBonus(state)),0,p.maxHp);
         if(p.hp<=0){ p.alive=false; killedOne = true; }
       });
@@ -2262,7 +2415,7 @@ function resolveEffect(state, actor, cardId, targetId, choiceId){
       target.hp = clamp(target.hp-(80+lateBonus(state)),0,target.maxHp);
       state.log.push(`☢️ 원자폭탄 투하! ${target.name}에게 80 데미지(모든 방어 무시)!`);
       if(target.hp<=0) target.alive=false;
-      alive().filter(p=>p.id!==actor.id && p.id!==target.id).forEach(p=>{
+      alive().filter(p=>p.id!==actor.id && p.id!==target.id && !isTeammate(state, actor, p)).forEach(p=>{
         p.hp = clamp(p.hp-(15+lateBonus(state)),0,p.maxHp);
         if(p.hp<=0) p.alive=false;
       });
